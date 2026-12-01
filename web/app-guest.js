@@ -1,0 +1,159 @@
+/* Ember web app, part 2: the guest site (online menu and basket, order tracking, table booking). */
+(function () {
+  'use strict';
+  var h = K.h, A = K.api, G = EM.GUEST;
+  var BK = 'em_basket';
+  function basket() { try { return JSON.parse(sessionStorage.getItem(BK) || '[]'); } catch (e) { return []; } }
+  function saveBasket(b) { sessionStorage.setItem(BK, JSON.stringify(b)); }
+  function lineUnit(l) { return l.price + l.modPrice; }
+  function total(b) { return b.reduce(function (s, l) { return s + lineUnit(l) * l.qty; }, 0); }
+  EM.GUEST_NAV = [['menu', 'utensils', 'Menu'], ['reserve', 'calendar', 'Book a table'], ['track', 'clock', 'Track my order']];
+  function pic(it, size) { return h('div', {class: 'pic', style: {background: 'linear-gradient(135deg,' + it.tone + ',' + (it.tone === '#FFDBCC' ? '#FF9367' : '#252A35') + ' 220%)', minHeight: (size || 84) + 'px'}}, K.icon('utensils', 30)); }
+  function tagBadges(it) { return (it.tags || '').split(',').filter(Boolean).map(function (t) { return K.badge(t === 'veg' ? 'Vegetarian' : t === 'spicy' ? 'Spicy' : t, t === 'spicy' ? 'bad' : 'ok'); }); }
+
+  function openItem(it, done) {
+    var picks = {}, qty = 1, note = K.input({placeholder: 'Special requests, for example no onions'});
+    var body = h('div', {class: 'stack'}, h('p', {class: 'muted'}, it.description), h('div', {class: 'row'}, tagBadges(it), it.calories ? h('span', {class: 'muted'}, it.calories + ' kcal') : null));
+    it.groups.forEach(function (g) {
+      picks[g.id] = [];
+      var box = h('div', {class: 'mopts'});
+      g.options.forEach(function (o) {
+        var b = h('button', {type: 'button', class: 'mopt', onclick: function () {
+          var p = picks[g.id], i = p.indexOf(o.id);
+          if (i >= 0) p.splice(i, 1); else { if (p.length >= g.max_pick) p.shift(); p.push(o.id); }
+          Array.prototype.forEach.call(box.children, function (c, k) { c.classList.toggle('on', p.indexOf(g.options[k].id) >= 0); });
+        }}, o.name + (o.price ? '  +' + EM.money(o.price) : ''));
+        box.appendChild(b);
+      });
+      body.appendChild(h('div', {class: 'mgroup'}, h('h5', null, g.name + (g.required ? ' (required)' : '')), box));
+    });
+    body.appendChild(K.field('Note', note));
+    var q = h('span', {class: 'qty'}, h('button', {onclick: function () { qty = Math.max(1, qty - 1); qs.textContent = qty; }}, '-'), h('b'), h('button', {onclick: function () { qty = Math.min(20, qty + 1); qs.textContent = qty; }}, '+'));
+    var qs = q.children[1]; qs.textContent = '1';
+    var m = K.modal(it.name + '  ' + EM.money(it.price), body, [q, h('button', {class: 'btn primary', onclick: function () {
+      var ids = [], names = [], mp = 0;
+      for (var i = 0; i < it.groups.length; i++) {
+        var g = it.groups[i];
+        if (g.required && !picks[g.id].length) { K.toast('Choose a required option first', 'error'); return; }
+        picks[g.id].forEach(function (id) { var o = g.options.filter(function (x) { return x.id === id; })[0]; ids.push(id); names.push(o.name); mp += o.price; });
+      }
+      var b = basket(); b.push({item_id: it.id, name: it.name, price: it.price, modPrice: mp, qty: qty, mods: ids, modNames: names, note: note.value});
+      saveBasket(b); m.close(); done(); K.toast('Added to your basket');
+    }}, 'Add to basket')]);
+  }
+
+  G.menu = function (root) {
+    var data = null, cat = 0, side = h('aside', {class: 'basket'}), list = h('div');
+    root.className = 'main full';
+    var hero = h('section', {class: 'hero'}, h('div', {class: 'hero-in'},
+      h('div', null, h('h1', null, 'Fire-grilled favourites, ready when you are'), h('p', null, 'Order for pick-up in 15 minutes or more, or scan the code on your table and we bring it over.'),
+        h('div', {class: 'chips2'}, h('span', null, 'Open 12:00 to 23:00'), h('span', null, 'Happy hour 16:00 to 18:00, drinks 20% off'), h('span', null, 'Earn points on every order'))),
+      h('svg', {viewBox: '0 0 360 200', html: '<circle cx="280" cy="100" r="86" fill="#FF4C00"/><circle cx="280" cy="100" r="62" fill="#252A35"/><circle cx="280" cy="100" r="46" fill="#F8F9FC"/><path d="M60 150c60-70 90-70 150-10" stroke="#FF9367" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M40 120c70-90 110-90 170-20" stroke="#1D68B5" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>'})));
+    var wrap = h('div', {class: 'gwrap'}, h('div', null, h('div', {class: 'gcats', id: 'gcats'}), list), side);
+    root.appendChild(hero); root.appendChild(wrap);
+    function drawBasket() {
+      K.clear(side); var b = basket();
+      side.appendChild(h('h3', null, 'Your basket'));
+      if (!b.length) side.appendChild(h('p', {class: 'muted'}, 'Your basket is empty. Add something tasty.'));
+      b.forEach(function (l, i) {
+        side.appendChild(h('div', {class: 'bl'}, h('div', null, h('b', null, l.name), l.modNames.length ? h('small', {class: 'muted'}, l.modNames.join(', ')) : null),
+          h('div', {class: 'qty'}, h('button', {'aria-label': 'Less', onclick: function () { if (l.qty > 1) l.qty--; else b.splice(i, 1); saveBasket(b); drawBasket(); }}, '-'), h('b', null, String(l.qty)),
+            h('button', {'aria-label': 'More', onclick: function () { l.qty++; saveBasket(b); drawBasket(); }}, '+'), h('span', null, EM.money(lineUnit(l) * l.qty)))));
+      });
+      if (b.length) {
+        side.appendChild(h('div', {class: 'row between'}, h('b', null, 'Subtotal'), h('b', null, EM.money(total(b)))));
+        side.appendChild(h('small', {class: 'muted'}, 'Tax and offers are added at checkout. Minimum order 8.00.'));
+        side.appendChild(K.btn('Checkout', 'primary', checkout, 'bag'));
+      }
+    }
+    function checkout() {
+      var b = basket(); if (!b.length) return;
+      var name = K.input({placeholder: 'Your name'}), phone = K.input({type: 'tel', placeholder: '01012345678'}), promo = K.input({placeholder: 'Promo code (optional)'});
+      var kind = K.select([['pickup', 'Pick-up'], ['qr', 'Eat at my table']], 'pickup'), mins = K.select([[15, 'In 15 minutes'], [30, 'In 30 minutes'], [45, 'In 45 minutes'], [60, 'In 1 hour']], 15);
+      var table = K.select(['T1'], 'T1'), method = K.select([['card', 'Card'], ['wallet', 'Wallet']], 'card'), note = K.input({placeholder: 'Order note (optional)'});
+      var tw = K.field('Table', table); tw.hidden = true;
+      A('guest/tables').then(function (ts) { K.clear(table); ts.forEach(function (t) { table.appendChild(h('option', {value: t}, t)); }); });
+      kind.addEventListener('change', function () { tw.hidden = kind.value !== 'qr'; mw.hidden = kind.value === 'qr'; });
+      var mw = K.field('Pick-up time', mins);
+      var m = K.modal('Checkout  ' + EM.money(total(b)), h('div', {class: 'stack'}, h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)),
+        h('div', {class: 'form-grid'}, K.field('How do you want it?', kind), mw, tw), h('div', {class: 'form-grid'}, K.field('Promo code', promo), K.field('Pay with', method)), K.field('Note', note),
+        h('small', {class: 'muted'}, 'Paid online. Try WELCOME10 for 10% off.')), [
+        h('button', {class: 'btn ghost', onclick: function () { m.close(); }}, 'Cancel'),
+        h('button', {class: 'btn primary', onclick: function () {
+          A('guest/order', {name: name.value, phone: phone.value, kind: kind.value, items: b.map(function (l) { return {item_id: l.item_id, qty: l.qty, mods: l.mods, note: l.note}; }), minutes: +mins.value,
+            promo: promo.value, table: table.value, method: method.value, note: note.value}).then(function (r) {
+            m.close(); saveBasket([]); localStorage.setItem('em_last_code', r.code); K.toast('Order placed, thank you'); EM.go('track', r.code);
+          }).catch(K.fail);
+        }}, 'Pay and place order')]);
+    }
+    A('guest/menu').then(function (d) {
+      data = d; cat = d.categories[0].id; drawCats(); drawList(); drawBasket();
+    }).catch(K.fail);
+    function drawCats() {
+      var c = K.$('#gcats'); K.clear(c);
+      data.categories.forEach(function (x) {
+        c.appendChild(h('button', {type: 'button', class: x.id === cat ? 'on' : '', onclick: function () { cat = x.id; drawCats(); var s = K.$('#sec' + x.id); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); }}, x.name));
+      });
+    }
+    function drawList() {
+      K.clear(list);
+      data.categories.forEach(function (c) {
+        var items = data.items.filter(function (i) { return i.category_id === c.id; }); if (!items.length) return;
+        list.appendChild(h('section', {class: 'gsec', id: 'sec' + c.id}, h('h3', null, c.name), h('div', {class: 'gitems'}, items.map(function (it) {
+          return h('button', {type: 'button', class: 'gcard' + (it.available ? '' : ' out'), disabled: !it.available, onclick: function () { openItem(it, drawBasket); }},
+            h('div', null, h('b', null, it.name), h('p', null, it.description), h('div', {class: 'row'}, h('span', {class: 'price'}, EM.money(it.price)), tagBadges(it), it.available ? null : K.badge('Sold out', 'bad'))), pic(it));
+        }))));
+      });
+    }
+  };
+
+  G.track = function (root) {
+    root.className = 'main';
+    var code = EM.arg() || localStorage.getItem('em_last_code') || '', box = h('div'), timer = null;
+    var inp = K.input({placeholder: 'For example E-1618', value: code});
+    root.appendChild(h('div', {class: 'track-card'}, EM.title('Track my order', 'Enter the code from your receipt'),
+      h('div', {class: 'row'}, h('div', {class: 'grow'}, inp), K.btn('Show', 'primary', function () { EM.go('track', inp.value.trim()); })), box));
+    function draw(r) {
+      K.clear(box);
+      var steps = ['Received', 'Cooking', 'Ready', 'Collected'];
+      var fb = r.feedback, stars = 0;
+      box.appendChild(h('div', {class: 'card', style: {marginTop: '16px'}}, h('div', {class: 'row between'}, h('div', null, h('h3', null, 'Order ' + r.code), h('small', {class: 'muted'}, r.name + (r.table ? ' at table ' + r.table : r.pickup_at ? ' pick-up at ' + EM.time(r.pickup_at) : ''))), EM.statusBadge(r.status)),
+        h('div', {class: 'steps'}, steps.map(function (s, i) { return h('div', {class: i < r.step ? 'on' : ''}, h('i'), s); })),
+        r.step === 2 ? h('p', null, 'About ' + r.eta_min + ' minutes left') : r.step === 3 ? h('p', null, 'Your food is ready') : null,
+        h('div', {class: 'list'}, r.lines.map(function (l) { return h('div', {class: 'item'}, h('span', {class: 'badge'}, String(l.qty)), h('div', {class: 'grow'}, h('b', null, l.name), l.mods.length ? h('small', null, l.mods.map(function (m) { return m.name; }).join(', ')) : null), EM.statusBadge(l.status === 'void' ? 'void' : l.status)); })),
+        h('div', {class: 'row between', style: {marginTop: '12px'}}, h('span', {class: 'muted'}, 'Total with tax'), h('b', null, EM.money(r.totals.total)))));
+      if (r.status === 'paid' && r.step >= 3) {
+        if (fb) box.appendChild(h('p', {class: 'muted', style: {marginTop: '12px'}}, 'Thank you for rating us ' + fb.rating + ' of 5.'));
+        else {
+          var st = h('div', {class: 'stars'}), cm = K.input({placeholder: 'Tell us more (optional)'});
+          for (var i = 1; i <= 5; i++) (function (n) { st.appendChild(h('button', {type: 'button', 'aria-label': n + ' stars', onclick: function () { stars = n; Array.prototype.forEach.call(st.children, function (c, k) { c.classList.toggle('on', k < n); }); }}, K.icon('star', 26))); })(i);
+          box.appendChild(h('div', {class: 'card', style: {marginTop: '14px'}}, h('h3', null, 'How was it?'), st, cm, K.btn('Send feedback', 'primary', function () {
+            A('guest/feedback', {code: r.code, rating: stars, comment: cm.value}).then(function () { K.toast('Thanks for your feedback'); load(); }).catch(K.fail);
+          })));
+        }
+      }
+    }
+    function load() { if (!code) return; A('guest/status?code=' + encodeURIComponent(code)).then(draw).catch(function (e) { K.clear(box); box.appendChild(h('p', {class: 'empty'}, e.message)); }); }
+    load();
+    timer = setInterval(function () { if (!K.$('.track-card')) { clearInterval(timer); return; } if (!K.$('.stars')) load(); }, 10000);
+  };
+
+  G.reserve = function (root) {
+    root.className = 'main';
+    var party = K.select([1, 2, 3, 4, 5, 6, 7, 8, 10, 12], 2), day = K.input({type: 'date', value: K.today(), min: K.today()}), at = '', slots = h('div', {class: 'slots'}), out = h('div');
+    var name = K.input({placeholder: 'Your name'}), phone = K.input({type: 'tel', placeholder: '01012345678'}), occ = K.select([['', 'No special occasion'], ['Birthday', 'Birthday'], ['Anniversary', 'Anniversary'], ['Business', 'Business meal']], ''), note = K.input({placeholder: 'Allergies, high chair, window seat'});
+    function loadSlots() { at = ''; A('guest/slots?day=' + day.value + '&party=' + party.value).then(function (r) { K.clear(slots); r.forEach(function (s) { slots.appendChild(h('button', {type: 'button', class: 'slot', disabled: !s.open, onclick: function () { at = s.at; Array.prototype.forEach.call(slots.children, function (c) { c.classList.toggle('on', c.textContent === s.at); }); }}, s.at)); }); }).catch(K.fail); }
+    party.addEventListener('change', loadSlots); day.addEventListener('change', loadSlots);
+    root.appendChild(h('div', {class: 'track-card', style: {maxWidth: '760px'}}, EM.title('Book a table', 'We seat parties from 1 to 20. Bookings run from 12:00 to 22:00.'),
+      h('div', {class: 'card stack'}, h('div', {class: 'form-grid'}, K.field('Guests', party), K.field('Date', day)), K.field('Time', slots),
+        h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)), h('div', {class: 'form-grid'}, K.field('Occasion', occ), K.field('Notes', note)),
+        K.btn('Confirm booking', 'primary', function () {
+          if (!at) { K.toast('Pick a time first', 'error'); return; }
+          A('guest/reserve', {name: name.value, phone: phone.value, party: +party.value, day: day.value, at: at, occasion: occ.value, note: note.value}).then(function (r) {
+            K.clear(out); out.appendChild(h('div', {class: 'card', style: {marginTop: '16px', borderColor: 'var(--ok)'}}, h('h3', null, 'You are booked'), h('p', null, K.date(r.day) + ' at ' + r.at + ' for ' + r.party + ', table ' + r.table_label), h('p', {class: 'muted'}, 'We keep your table for 15 minutes.')));
+            loadSlots(); K.toast('Table booked');
+          }).catch(K.fail);
+        }, 'check')), out));
+    loadSlots();
+  };
+})();

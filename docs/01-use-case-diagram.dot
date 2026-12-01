@@ -1,0 +1,15 @@
+digraph usecase { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  guest [label="Guest", shape=box, style="rounded,filled", fillcolor="#FFDBCC"];
+  staff [label="Server / Host", shape=box, style="rounded,filled", fillcolor="#D3E6F9"];
+  cook [label="Cook", shape=box, style="rounded,filled", fillcolor="#DDF3E8"];
+  mgr [label="Manager", shape=box, style="rounded,filled", fillcolor="#E4E6EE"];
+  node [shape=ellipse, style=filled, fillcolor="white", color="#FF4C00"];
+  g1 [label="Order pickup or delivery"]; g2 [label="Book a table"]; g3 [label="Track and rate an order"];
+  s1 [label="Floor plan and seating"]; s2 [label="Take order, courses, modifiers"]; s3 [label="Split and pay, tip"]; s4 [label="Bookings"];
+  c1 [label="Kitchen display, bump, recall"]; c2 [label="86 list"];
+  m1 [label="Menu, recipes, margins"]; m2 [label="Stock and purchasing"]; m3 [label="Guests and offers"]; m4 [label="Team and shifts"]; m5 [label="Reports"];
+  guest -> g1; guest -> g2; guest -> g3;
+  staff -> s1; staff -> s2; staff -> s3; staff -> s4;
+  cook -> c1; cook -> c2;
+  mgr -> m1; mgr -> m2; mgr -> m3; mgr -> m4; mgr -> m5; mgr -> s2;
+}
