@@ -16,7 +16,6 @@ def hm_minutes(hm: str) -> int:
 
 
 class FloorMixin(OrdersMixin):
-    # ------------------------------------------------------------ floor plan
     def floor(self) -> dict[str, Any]:
         areas = self.db.rows("SELECT * FROM areas ORDER BY id")
         tables = self.db.rows("SELECT * FROM tables WHERE active = 1 ORDER BY id")
@@ -104,7 +103,6 @@ class FloorMixin(OrdersMixin):
         tid = self.db.insert("tables", {"area_id": area_id, "label": label, "seats": int(seats), "shape": shape, "x": int(x), "y": int(y), "w": 2 if shape == "booth" else 1, "h": 1})
         return {"id": tid}
 
-    # ------------------------------------------------------------ reservations (R13)
     def _table_free(self, table_id: int, day: str, at: str, skip: int | None = None) -> bool:
         start = hm_minutes(at)
         for r in self.db.rows("SELECT id, at FROM reservations WHERE table_id = ? AND day = ? AND status IN ('booked','seated')", (table_id, day)):
@@ -211,7 +209,6 @@ class FloorMixin(OrdersMixin):
         oid = self.new_order("dine_in", tid, server_id, r["party"], r["customer_id"], r["guest_name"], rid)
         return self.detail(oid)
 
-    # ------------------------------------------------------------ guests
     def guests_list(self, q: str = "") -> list[dict[str, Any]]:
         rows = self.db.rows("SELECT * FROM customers WHERE (? = '' OR name LIKE ? OR phone LIKE ?) ORDER BY vip DESC, visits DESC, name LIMIT 200", (q, f"%{q}%", f"%{q}%"))
         for r in rows:

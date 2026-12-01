@@ -17,7 +17,7 @@ from logic.hub import EmberHub
 
 def get_hub() -> EmberHub:
     db = Database()
-    if not os.path.exists(db.path):        # first run: build and fill the database
+    if not os.path.exists(db.path):
         print("Empty database - loading sample data (about 20 seconds) ...")
         seed(db.path)
     db.connect()

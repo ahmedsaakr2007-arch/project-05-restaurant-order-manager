@@ -8,8 +8,6 @@ import sys
 from typing import Any, Iterable
 
 if getattr(sys, "frozen", False):
-    # Packaged exe (PyInstaller): read bundled files from its temp folder,
-    # keep the database next to the exe so it survives restarts.
     _RESOURCE_DIR = getattr(sys, "_MEIPASS")
     _RUN_DIR = os.path.dirname(sys.executable)
 else:
@@ -45,7 +43,6 @@ class Database:
 
     reset = init_schema
 
-    # ------------------------------------------------------------ helpers
     def rows(self, sql: str, args: Iterable[Any] = ()) -> list[dict[str, Any]]:
         return [dict(r) for r in self.connect().execute(sql, tuple(args)).fetchall()]
 

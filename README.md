@@ -1,4 +1,12 @@
+# Ember - Restaurant Order Manager
 
+Python app for restaurants: floor plan, quick orders, kitchen display, checks, table bookings, stock and sales reports.
+
+## Run
+
+    python app.py
+
+Demo data is created on first run. All names and records in the demo data are made up.
 
 ---
 

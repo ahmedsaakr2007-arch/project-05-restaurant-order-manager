@@ -11,7 +11,6 @@ from logic.floor import FloorMixin
 
 
 class BackMixin(FloorMixin):
-    # ------------------------------------------------------------ inventory (R7, R18)
     def inventory(self) -> list[dict[str, Any]]:
         since = (self.now() - timedelta(days=14)).strftime("%Y-%m-%d %H:%M:%S")
         use = {r["ingredient_id"]: -r["d"] for r in self.db.rows("SELECT ingredient_id, SUM(delta) AS d FROM stock_moves WHERE reason = 'sale' AND at >= ? GROUP BY ingredient_id", (since,))}
@@ -61,7 +60,6 @@ class BackMixin(FloorMixin):
                 "voids": self.db.rows("SELECT v.*, s.name AS staff, a.name AS approver, o.code FROM voids v JOIN orders o ON o.id = v.order_id LEFT JOIN staff s ON s.id = v.staff_id "
                                       "LEFT JOIN staff a ON a.id = v.approved_by ORDER BY v.at DESC LIMIT 40")}
 
-    # ------------------------------------------------------------ purchasing
     def suggestions(self) -> list[dict[str, Any]]:
         out: dict[int, dict[str, Any]] = {}
         for g in self.inventory():
@@ -121,7 +119,6 @@ class BackMixin(FloorMixin):
     def suppliers(self) -> list[dict[str, Any]]:
         return self.db.rows("SELECT s.*, (SELECT COUNT(*) FROM ingredients g WHERE g.supplier_id = s.id) AS ingredients FROM suppliers s ORDER BY name")
 
-    # ------------------------------------------------------------ menu admin
     def menu_admin(self) -> dict[str, Any]:
         m = self.menu(True)
         sold = {r["item_id"]: r["q"] for r in self.db.rows("SELECT item_id, SUM(qty) AS q FROM order_items WHERE status != 'void' AND status != 'draft' AND added_at >= ? GROUP BY item_id",
@@ -190,7 +187,6 @@ class BackMixin(FloorMixin):
         self.db.insert("modifiers", {"group_id": gid, "name": name, "price": money(float(price or 0))})
         return {"ok": True}
 
-    # ------------------------------------------------------------ promotions
     def promotions(self) -> list[dict[str, Any]]:
         return self.db.rows("SELECT * FROM promotions ORDER BY active DESC, code")
 
@@ -213,7 +209,6 @@ class BackMixin(FloorMixin):
         self.db.update("promotions", pid, {"active": 0 if p["active"] else 1})
         return {"active": not p["active"]}
 
-    # ------------------------------------------------------------ staff
     def staff_admin(self) -> dict[str, Any]:
         week = (self.now() - timedelta(days=7)).strftime("%Y-%m-%d")
         rows = self.db.rows("SELECT * FROM staff ORDER BY active DESC, role, name")
@@ -261,7 +256,6 @@ class BackMixin(FloorMixin):
             r["open"] = r["clock_out"] is None
         return rows
 
-    # ------------------------------------------------------------ reports
     def report(self, start: str, end: str) -> dict[str, Any]:
         orders = self.db.rows("SELECT * FROM orders WHERE status = 'paid' AND substr(opened_at, 1, 10) BETWEEN ? AND ? ORDER BY opened_at", (start, end))
         days: dict[str, dict[str, Any]] = {}
@@ -360,7 +354,6 @@ class BackMixin(FloorMixin):
             out.append({"kind": "stock", "id": r["id"], "label": r["name"], "sub": "Ingredient"})
         return out
 
-    # ------------------------------------------------------------ demo clock (keeps the sample data current)
     def rebase(self) -> None:
         """Slide the whole history forward by whole days, and live checks by the minutes since the last run."""
         db = self.db

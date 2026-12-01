@@ -10,7 +10,6 @@ from logic.exceptions import ValidationError
 
 
 class OrdersMixin(Core):
-    # ------------------------------------------------------------ staff and shifts (R17)
     def staff_list(self) -> list[dict[str, Any]]:
         rows = self.db.rows("SELECT id, name, role, station, color FROM staff WHERE active = 1 ORDER BY CASE role WHEN 'manager' THEN 0 WHEN 'server' THEN 1 WHEN 'host' THEN 2 ELSE 3 END, name")
         on = {r["staff_id"] for r in self.db.rows("SELECT staff_id FROM shifts WHERE clock_out IS NULL")}
@@ -53,7 +52,6 @@ class OrdersMixin(Core):
         self.db.update("orders", order_id, {"server_id": to_staff})
         return self.detail(order_id)
 
-    # ------------------------------------------------------------ menu
     def menu(self, include_hidden: bool = False) -> dict[str, Any]:
         cats = self.db.rows("SELECT * FROM categories ORDER BY sort, id")
         items = self.db.rows("SELECT * FROM items ORDER BY category_id, name")
@@ -75,7 +73,6 @@ class OrdersMixin(Core):
                 out.append(it)
         return {"categories": cats, "items": out}
 
-    # ------------------------------------------------------------ checks
     def new_order(self, kind: str, table_id: int | None, server_id: int | None, guests: int = 1, customer_id: int | None = None,
                   guest_name: str = "", reservation_id: int | None = None, pickup_at: str | None = None, source: str = "pos", note: str = "") -> int:
         if kind not in ("dine_in", "takeout", "delivery", "online"):
@@ -205,7 +202,6 @@ class OrdersMixin(Core):
         self.db.update("orders", order_id, {"note": (note or "").strip()[:200]})
         return self.detail(order_id)
 
-    # ------------------------------------------------------------ kitchen flow (R5, R6, R7)
     def _fire(self, li: dict[str, Any]) -> None:
         self.take_stock(li["item_id"], li["qty"], f"order {li['order_id']}")
         self.db.update("order_items", li["id"], {"status": "fired", "fired_at": self.now_s()})
@@ -305,7 +301,7 @@ class OrdersMixin(Core):
         for tk in tickets.values():
             tk["age"] = self.minutes_since(tk["first"]) if tk["first"] else 0
             prep = tk["max_prep"] or 8
-            tk["tone"] = "late" if tk["age"] >= prep * 1.5 else "warn" if tk["age"] >= prep else "ok"            # R16
+            tk["tone"] = "late" if tk["age"] >= prep * 1.5 else "warn" if tk["age"] >= prep else "ok"
             active = [i for i in tk["items"] if i["status"] in ("fired", "ready")]
             if not active:
                 continue
@@ -341,7 +337,6 @@ class OrdersMixin(Core):
         self.db.update("items", item_id, {"eighty_six": 1 if v else 0})
         return {"id": item_id, "eighty_six": v}
 
-    # ------------------------------------------------------------ discounts and loyalty (R8, R14)
     def apply_promo(self, order_id: int, code: str) -> dict[str, Any]:
         self.open_order(order_id)
         code = (code or "").strip().upper()
@@ -389,7 +384,6 @@ class OrdersMixin(Core):
         self.db.update("orders", order_id, {"redeemed_points": pts})
         return self.detail(order_id)
 
-    # ------------------------------------------------------------ payment (R11, R20)
     def pay(self, order_id: int, method: str, amount: float | None, tip: float = 0, staff_id: int | None = None, seat: int = 0) -> dict[str, Any]:
         o = self.open_order(order_id)
         if method not in ("card", "cash", "wallet", "gift"):
@@ -419,7 +413,7 @@ class OrdersMixin(Core):
         self.db.run("UPDATE order_items SET paid = 1 WHERE order_id = ?", (order_id,))
         self.db.run("UPDATE order_items SET status = 'served', served_at = COALESCE(served_at, ?) WHERE order_id = ? AND status = 'ready'", (self.now_s(), order_id))
         if o["table_id"] and o["kind"] == "dine_in":
-            self.db.update("tables", o["table_id"], {"cleaning": 1})                       # R20
+            self.db.update("tables", o["table_id"], {"cleaning": 1})
         if o["reservation_id"]:
             self.db.update("reservations", o["reservation_id"], {"status": "done"})
         if o["customer_id"]:
@@ -457,7 +451,6 @@ class OrdersMixin(Core):
             self.db.update("reservations", o["reservation_id"], {"status": "booked"})
         return {"voided": order_id}
 
-    # ------------------------------------------------------------ lists
     def orders(self, status: str = "", q: str = "", day: str = "", limit: int = 120) -> list[dict[str, Any]]:
         where, args = ["1=1"], []
         if status:
@@ -479,7 +472,6 @@ class OrdersMixin(Core):
         rows = self.orders("open")
         return [r for r in rows if r["server"] and self.order_row(int(r["id"]))["server_id"] == staff_id] if staff_id else rows
 
-    # ------------------------------------------------------------ guest ordering (R19)
     def guest_order(self, name: str, phone: str, kind: str, items: list[dict[str, Any]], pickup_minutes: int, promo: str = "", table_label: str = "",
                     method: str = "card", note: str = "") -> dict[str, Any]:
         name, phone = (name or "").strip(), (phone or "").strip()

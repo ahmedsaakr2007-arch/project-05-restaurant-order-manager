@@ -19,7 +19,7 @@ from data.database import Database          # noqa: E402
 from logic.exceptions import ValidationError  # noqa: E402
 from logic.hub import EmberHub              # noqa: E402
 
-STAFF = [  # name, role, pin, station, wage, colour
+STAFF = [
     ("Nadia Farouk", "manager", "1111", "", 28, "#D73C03"), ("Omar Haddad", "manager", "2222", "", 26, "#1D68B5"),
     ("Sara Mostafa", "server", "1234", "", 9, "#FF4C00"), ("Youssef Adel", "server", "2345", "", 9, "#2583E3"),
     ("Mariam Nabil", "server", "3456", "", 9, "#C42B44"), ("Karim Salem", "server", "4567", "", 9, "#00376D"),
@@ -29,7 +29,7 @@ STAFF = [  # name, role, pin, station, wage, colour
     ("Ziad Barakat", "cook", "0123", "bar", 11, "#1D68B5"), ("Abdo Lotfy", "cook", "3210", "grill", 14, "#7CB4EE"),
 ]
 AREAS = [("Main hall", "#FF4C00"), ("Terrace", "#1D68B5"), ("Bar and lounge", "#C42B44"), ("Private room", "#BC3503")]
-TABLES = [  # area index, label, seats, shape, x, y
+TABLES = [
     *[(0, f"T{i + 1}", s, sh, x, y) for i, (s, sh, x, y) in enumerate([(2, "square", 0, 0), (2, "square", 2, 0), (4, "square", 4, 0), (4, "square", 6, 0), (6, "booth", 8, 0),
                                                                          (4, "round", 0, 2), (4, "round", 2, 2), (4, "square", 4, 2), (2, "square", 6, 2), (6, "booth", 8, 2),
                                                                          (8, "square", 0, 4), (4, "square", 3, 4), (4, "square", 5, 4), (2, "square", 7, 4)])],
@@ -42,7 +42,7 @@ CATS = [("Starters", "#D73C03", "fry", 0), ("Salads", "#2583E3", "cold", 0), ("G
         ("Sides", "#626573", "fry", 0), ("Desserts", "#C42B44", "pastry", 0), ("Soft drinks", "#1D68B5", "bar", 1), ("Coffee and tea", "#393E4B", "bar", 1), ("Mocktails", "#164E88", "bar", 1)]
 SUPPLIERS = [("Nile Fresh Produce", "Hossam Ali", "0100 555 0101", 1), ("Delta Meats and Poultry", "Ibrahim Zaki", "0100 555 0102", 2), ("Blue Coast Seafood", "Mona Said", "0100 555 0103", 1),
              ("Golden Mill Dry Goods", "Tarek Gad", "0100 555 0104", 3), ("Dairy Farm Co", "Heba Anwar", "0100 555 0105", 1), ("Beverage Hub", "Walid Samy", "0100 555 0106", 2)]
-ING = [  # name, unit, base stock, par, cost, supplier index
+ING = [
     ("Beef mince", "kg", 40, 12, 9, 1), ("Chicken breast", "kg", 40, 12, 5.5, 1), ("Lamb", "kg", 25, 8, 12, 1), ("Ribeye", "kg", 20, 6, 18, 1), ("Sea bass", "kg", 14, 5, 14, 2),
     ("Shrimp", "kg", 12, 4, 16, 2), ("Chickpeas", "kg", 20, 6, 1.8, 3), ("Tahini", "kg", 8, 2, 6, 3), ("Potatoes", "kg", 60, 15, 0.7, 0), ("Tomatoes", "kg", 30, 10, 0.9, 0),
     ("Cucumber", "kg", 15, 5, 0.8, 0), ("Lettuce", "kg", 12, 4, 1.5, 0), ("Onions", "kg", 25, 8, 0.6, 0), ("Cheddar", "kg", 10, 3, 7, 4), ("Mozzarella", "kg", 14, 4, 6.5, 4),
@@ -56,7 +56,7 @@ BURGER = [("Add-ons", 0, 3, [("Extra cheese", 1.5), ("Bacon", 2.0), ("Fried egg"
 SIZE = [("Size", 1, 1, [("Small", 0), ("Regular", 0.8), ("Large", 1.6)])]
 MILK = [("Milk", 1, 1, [("Whole milk", 0), ("Oat milk", 0.8), ("Skimmed milk", 0)]), ("Extras", 0, 2, [("Extra shot", 1.0), ("Caramel", 0.7)])]
 SUGAR = [("Sugar", 1, 1, [("Plain", 0), ("Medium", 0), ("Sweet", 0)])]
-ITEMS = [  # cat, name, description, price, cost, prep, course, tags, calories, tone, recipe, modifier groups
+ITEMS = [
     ("Starters", "Crispy Falafel", "Herby chickpea fritters, tahini dip", 6.5, 1.4, 7, 1, "veg", 380, "#FFB79A", [("Chickpeas", .12), ("Onions", .03), ("Olive oil", .05)], []),
     ("Starters", "Hummus and Warm Pita", "Silky chickpea purée, olive oil, paprika", 5.9, 1.2, 4, 1, "veg", 320, "#FFDBCC", [("Chickpeas", .1), ("Tahini", .03), ("Pita bread", 2)], []),
     ("Starters", "Baba Ghanoush", "Smoked aubergine, tahini, pomegranate", 6.2, 1.3, 5, 1, "veg", 290, "#FF9367", [("Tahini", .03), ("Onions", .02), ("Pita bread", 2)], []),
@@ -284,7 +284,6 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
     for r in db.rows("SELECT * FROM staff"):
         staff_by_role.setdefault(r["role"], []).append(r)
 
-    # ---- history
     for back in range(days, -1, -1):
         day = (real_now - timedelta(days=back)).replace(hour=0, minute=0, second=0)
         wd = day.weekday()
@@ -311,14 +310,12 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
                 sim.quick("takeout", st, cust)
             else:
                 sim.quick("delivery", st, cust)
-        # restock overnight so the history never runs the kitchen dry
         for n, stock in base.items():
             cur = db.value("SELECT stock FROM ingredients WHERE id = ?", (ing_id[n],), 0.0)
             if back > 0 and cur < stock:
                 sim.t = day + timedelta(hours=23, minutes=30)
                 db.run("UPDATE ingredients SET stock = ? WHERE id = ?", (stock, ing_id[n]))
                 db.insert("stock_moves", {"ingredient_id": ing_id[n], "delta": stock - cur, "reason": "delivery", "ref": "Weekly order", "at": sim.t.strftime("%Y-%m-%d %H:%M:%S")})
-        # shifts for the day
         if back > 0 or True:
             crew = [staff_by_role["manager"][wd % 2]] + rng.sample(staff_by_role["server"], 3 + (wd in (4, 5))) + staff_by_role["host"] + rng.sample(staff_by_role["cook"], 4)
             for p in crew:
@@ -332,7 +329,6 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
         sim.t = real_now
     hub.clock = lambda: real_now
 
-    # ---- voids and waste history (through the manager rules)
     done = db.rows("SELECT oi.id, oi.order_id FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'paid' ORDER BY RANDOM() LIMIT 0")
     for _ in range(0):
         pass
@@ -350,7 +346,6 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
             db.insert("voids", {"order_id": o["id"], "order_item_id": li["id"], "amount": amt, "reason": rng.choice(["Guest changed mind", "Wrong dish sent", "Cold on arrival"]), "staff_id": o["server_id"],
                                 "approved_by": staff_by_role["manager"][0]["id"], "at": o["opened_at"]})
 
-    # ---- purchase orders
     for i, s in enumerate(sup[:4]):
         po = db.insert("purchase_orders", {"supplier_id": s, "status": "received", "created_at": (real_now - timedelta(days=12 - i * 3)).strftime("%Y-%m-%d %H:%M:%S"),
                                            "received_at": (real_now - timedelta(days=10 - i * 3)).strftime("%Y-%m-%d %H:%M:%S"), "note": "Weekly order"})
@@ -360,18 +355,16 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
     for g in db.rows("SELECT id, par, unit_cost FROM ingredients WHERE supplier_id = ? LIMIT 3", (sup[5],)):
         db.insert("po_lines", {"po_id": po, "ingredient_id": g["id"], "qty": g["par"], "unit_cost": g["unit_cost"]})
 
-    # ---- low stock so the alerts and purchasing page have work to do
     for name, left in (("Sea bass", 1.8), ("Dark chocolate", 1.1), ("Mint", 9), ("Lamb", 5.5), ("Strawberries", 2.2), ("Cream", 3.1), ("Tea leaves", 0.7)):
         db.run("UPDATE ingredients SET stock = ? WHERE id = ?", (left, ing_id[name]))
     db.run("UPDATE ingredients SET stock = 0 WHERE id = ?", (ing_id["Dates"],))
     hub.toggle_86(db.value("SELECT id FROM items WHERE name = 'Hibiscus Cooler'"), True)
 
-    # ---- the floor right now: live checks at every stage
     today = real_now.strftime("%Y-%m-%d")
     mgr = staff_by_role["manager"][0]["id"]
     hub.clock = lambda: real_now
     srv = sim.servers
-    live = [  # table, guests, minutes ago opened, stage, items
+    live = [
         ("T1", 2, 52, "eating", ["Fattoush", "Shish Tawook", "Kofta Skewers", "Lemonade with Mint", "Mint Tea"]),
         ("T3", 4, 34, "cooking", ["Crispy Falafel", "Hummus and Warm Pita", "Ribeye Steak", "Grilled Sea Bass", "Penne Arrabbiata", "Ember Classic Burger", "Cola", "Cola"]),
         ("T4", 3, 21, "cooking", ["Calamari Fritti", "Mixed Grill Platter", "Seafood Linguine", "Fresh Orange Juice"]),
@@ -443,11 +436,9 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
             hub.pay(oid, "card", None, 0)
     sim.t = real_now
     hub.clock = lambda: real_now
-    # dirty tables
     for tl in ("T2", "T9", "P2"):
         db.run("UPDATE tables SET cleaning = 1 WHERE label = ?", (tl,))
 
-    # ---- reservations
     def book(day: str, at: str, name: str, party: int, status: str = "booked", table: str | None = None, occ: str = "", note: str = "", src: str = "phone") -> None:
         tid = db.row("SELECT id FROM tables WHERE label = ?", (table,)) if table else None
         ph = f"0101234{rng.randint(1000, 9999)}"

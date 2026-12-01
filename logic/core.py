@@ -61,7 +61,6 @@ class Core:
         self.db = db
         self.clock: Callable[[], datetime] = datetime.now
 
-    # ------------------------------------------------------------ time
     def now(self) -> datetime:
         return self.clock().replace(microsecond=0)
 
@@ -76,7 +75,6 @@ class Core:
             return 0
         return max(0, int((self.now() - parse(s)).total_seconds() // 60))
 
-    # ------------------------------------------------------------ lookups
     def staff_row(self, sid: int | None) -> dict[str, Any]:
         r = self.db.row("SELECT * FROM staff WHERE id = ?", (sid,)) if sid else None
         if r is None:
@@ -107,7 +105,6 @@ class Core:
             raise ValidationError("Menu item not found")
         return r
 
-    # ------------------------------------------------------------ stock
     def portions(self, item_id: int) -> int:
         rows = self.db.rows("SELECT r.qty, g.stock FROM recipe_lines r JOIN ingredients g ON g.id = r.ingredient_id WHERE r.item_id = ?", (item_id,))
         if not rows:
@@ -129,7 +126,6 @@ class Core:
             self.db.run("UPDATE ingredients SET stock = stock + ? WHERE id = ?", (back, r["ingredient_id"]))
             self.db.insert("stock_moves", {"ingredient_id": r["ingredient_id"], "delta": back, "reason": "return", "ref": ref, "at": self.now_s()})
 
-    # ------------------------------------------------------------ the check
     def lines(self, oid: int) -> list[dict[str, Any]]:
         rows = self.db.rows(
             "SELECT oi.*, c.is_drink, COALESCE((SELECT SUM(price) FROM order_item_mods m WHERE m.order_item_id = oi.id), 0) AS mod_total "

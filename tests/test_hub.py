@@ -56,20 +56,17 @@ class HubTestCase(unittest.TestCase):
     def new_check(self, guests: int = 2) -> int:
         return self.hub.seat_walk_in(self.free_table(), guests, self.server)["id"]
 
-    # R1
     def test_empty_check_cannot_be_sent(self):
         oid = self.new_check()
         with self.assertRaises(ValidationError):
             self.hub.send(oid)
 
-    # R2
     def test_table_holds_one_open_check(self):
         table = self.free_table()
         self.hub.seat_walk_in(table, 2, self.server)
         with self.assertRaises(ValidationError):
             self.hub.seat_walk_in(table, 2, self.server)
 
-    # R3
     def test_eighty_sixed_item_cannot_be_added(self):
         oid = self.new_check()
         self.hub.toggle_86(self.cola, True)
@@ -80,7 +77,6 @@ class HubTestCase(unittest.TestCase):
             self.hub.toggle_86(self.cola, False)
         self.assertTrue(self.hub.add_item(oid, self.cola, 1))
 
-    # R5, R7
     def test_send_fires_and_takes_stock(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.burger, 1)
@@ -89,7 +85,6 @@ class HubTestCase(unittest.TestCase):
         after = self.db.rows("SELECT SUM(stock) AS s FROM ingredients")[0]["s"]
         self.assertLess(after, before)
 
-    # R10, R11
     def test_payment_cannot_exceed_due(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.cola, 1)
@@ -97,7 +92,6 @@ class HubTestCase(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.hub.pay(oid, "cash", 9999, 0, self.server)
 
-    # R8
     def test_big_discount_needs_manager_pin(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.burger, 2)
@@ -105,7 +99,6 @@ class HubTestCase(unittest.TestCase):
             self.hub.apply_discount(oid, 30, "Regular", None)
         self.assertTrue(self.hub.apply_discount(oid, 30, "Regular", MANAGER_PIN))
 
-    # R12
     def test_void_needs_pin_and_reason(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.cola, 1)
@@ -116,7 +109,6 @@ class HubTestCase(unittest.TestCase):
             self.hub.void_order(oid, "Guest left", "0000", self.server)
         self.assertTrue(self.hub.void_order(oid, "Guest left", MANAGER_PIN, self.server))
 
-    # R20
     def test_paid_check_sends_table_to_cleaning(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.cola, 1)
@@ -125,21 +117,18 @@ class HubTestCase(unittest.TestCase):
         row = self.db.rows("SELECT status FROM orders WHERE id = ?", (oid,))[0]
         self.assertEqual(row["status"], "paid")
 
-    # R13
     def test_booking_hours(self):
         day = (date.today() + timedelta(days=3)).isoformat()
         with self.assertRaises(ValidationError):
             self.hub.create_reservation("Test Guest", "01000000000", 2, day, "23:30")
         self.assertTrue(self.hub.create_reservation("Test Guest", "01000000000", 2, day, "13:00"))
 
-    # R14
     def test_points_need_a_guest(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.burger, 1)
         with self.assertRaises(ValidationError):
             self.hub.redeem_points(oid, 100)
 
-    # R16, kitchen
     def test_kds_and_bump(self):
         oid = self.new_check()
         self.hub.add_item(oid, self.burger, 1)
@@ -148,7 +137,6 @@ class HubTestCase(unittest.TestCase):
         self.assertTrue(lines)
         self.hub.bump(lines)
 
-    # R19
     def test_online_order_minimum(self):
         with self.assertRaises(ValidationError):
             self.hub.guest_order("Mona", "01000000000", "takeout", [{"item_id": self.cola, "qty": 1}], 20)

@@ -28,13 +28,11 @@ def build_routes(hub: EmberHub) -> dict[str, Callable[[dict, dict], Any]]:
         return hub.detail(oid)
 
     return {
-        # sign-in and shifts
         "/api/staff": lambda q, b: hub.staff_list(),
         "/api/signin": lambda q, b: hub.sign_in(int(b["staff_id"]), b.get("pin", "")),
         "/api/clockout": lambda q, b: hub.clock_out(int(b["staff_id"])),
         "/api/break": lambda q, b: hub.start_break(int(b["staff_id"]), b.get("minutes", 15)),
         "/api/handover": lambda q, b: hub.hand_over(int(b["order_id"]), int(b["to"])),
-        # guest ordering
         "/api/guest/menu": lambda q, b: hub.menu(),
         "/api/guest/order": lambda q, b: hub.guest_order(b.get("name", ""), b.get("phone", ""), b.get("kind", "pickup"), b.get("items", []), b.get("minutes", 0),
                                                          b.get("promo", ""), b.get("table", ""), b.get("method", "card"), b.get("note", "")),
@@ -44,7 +42,6 @@ def build_routes(hub: EmberHub) -> dict[str, Callable[[dict, dict], Any]]:
         "/api/guest/reserve": lambda q, b: hub.create_reservation(b.get("name", ""), b.get("phone", ""), b.get("party", 2), b.get("day", ""), b.get("at", ""), b.get("occasion", ""),
                                                                   b.get("note", ""), "web"),
         "/api/guest/tables": lambda q, b: [t["label"] for t in hub.floor()["tables"]],
-        # floor and checks
         "/api/floor": lambda q, b: hub.floor(),
         "/api/seat": lambda q, b: hub.seat_walk_in(int(b["table_id"]), b.get("guests", 2), _int(b.get("server_id")), _int(b.get("customer_id"))),
         "/api/clean": lambda q, b: hub.set_cleaning(int(b["table_id"]), bool(b.get("dirty"))),
@@ -68,14 +65,12 @@ def build_routes(hub: EmberHub) -> dict[str, Callable[[dict, dict], Any]]:
         "/api/order/pay": lambda q, b: hub.pay(int(b["order_id"]), b.get("method", "card"), b.get("amount"), b.get("tip", 0), _int(b.get("staff_id")), b.get("seat", 0)),
         "/api/order/void": lambda q, b: hub.void_order(int(b["order_id"]), b.get("reason", ""), b.get("pin"), _int(b.get("staff_id"))),
         "/api/orders": lambda q, b: hub.orders(q.get("status", ""), q.get("q", ""), q.get("day", "")),
-        # kitchen
         "/api/kds": lambda q, b: hub.kds(q.get("station", "")),
         "/api/bump": lambda q, b: hub.bump(_ids(b.get("ids"))),
         "/api/recall": lambda q, b: hub.recall(int(b["id"])),
         "/api/expo": lambda q, b: hub.expo(),
         "/api/serve": lambda q, b: hub.serve(_ids(b.get("ids"))),
         "/api/86": lambda q, b: hub.toggle_86(int(b["id"]), b.get("on")),
-        # bookings and guests
         "/api/reservations": lambda q, b: hub.reservations(q.get("day", ""), q.get("status", "")),
         "/api/reservation/new": lambda q, b: hub.create_reservation(b.get("name", ""), b.get("phone", ""), b.get("party", 2), b.get("day", ""), b.get("at", ""), b.get("occasion", ""),
                                                                     b.get("note", ""), "phone", _int(b.get("table_id"))),
@@ -86,7 +81,6 @@ def build_routes(hub: EmberHub) -> dict[str, Callable[[dict, dict], Any]]:
         "/api/guest": lambda q, b: hub.guest(int(q["id"])),
         "/api/guest/add": lambda q, b: hub.add_guest(b.get("name", ""), b.get("phone", ""), b.get("email", ""), b.get("allergies", ""), b.get("notes", "")),
         "/api/guest/update": lambda q, b: hub.update_guest(int(b["id"]), b.get("vip"), b.get("allergies"), b.get("notes")),
-        # back office
         "/api/dashboard": lambda q, b: hub.dashboard(),
         "/api/report": lambda q, b: hub.report(q["start"], q["end"]),
         "/api/inventory": lambda q, b: hub.inventory(),
