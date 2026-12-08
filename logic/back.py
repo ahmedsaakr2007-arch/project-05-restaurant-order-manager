@@ -310,7 +310,7 @@ class BackMixin(FloorMixin):
         last = (self.now() - timedelta(days=7)).strftime("%Y-%m-%d")
         sales = lambda d: money(sum(self.totals(int(o["id"]))["total"] for o in self.db.rows("SELECT id FROM orders WHERE status = 'paid' AND substr(opened_at, 1, 10) = ?", (d,))))
         s_today, s_last = sales(today), sales(last)
-        open_checks = self.db.rows("SELECT id FROM orders WHERE status = 'open'")
+        open_checks = self.db.rows("SELECT id FROM orders WHERE status IN ('open','sent','served')")
         open_total = money(sum(self.totals(int(o["id"]))["due"] for o in open_checks))
         fl = self.floor()
         k = self.kds()
@@ -378,9 +378,9 @@ class BackMixin(FloorMixin):
             mins = int((self.now() - parse(seen["value"])).total_seconds() // 60)
             if mins >= 15:
                 m = f"+{mins} minutes"
-                db.run(f"UPDATE orders SET opened_at = datetime(opened_at, '{m}') WHERE status = 'open'")
+                db.run(f"UPDATE orders SET opened_at = datetime(opened_at, '{m}') WHERE status IN ('open','sent','served')")
                 db.run(f"UPDATE order_items SET added_at = datetime(added_at, '{m}'), fired_at = datetime(fired_at, '{m}'), ready_at = datetime(ready_at, '{m}'), "
-                       f"served_at = datetime(served_at, '{m}') WHERE order_id IN (SELECT id FROM orders WHERE status = 'open')")
-                db.run(f"UPDATE payments SET at = datetime(at, '{m}') WHERE order_id IN (SELECT id FROM orders WHERE status = 'open')")
+                       f"served_at = datetime(served_at, '{m}') WHERE order_id IN (SELECT id FROM orders WHERE status IN ('open','sent','served'))")
+                db.run(f"UPDATE payments SET at = datetime(at, '{m}') WHERE order_id IN (SELECT id FROM orders WHERE status IN ('open','sent','served'))")
                 db.run(f"UPDATE shifts SET clock_in = datetime(clock_in, '{m}') WHERE clock_out IS NULL AND datetime(clock_in, '{m}') <= ?", (self.now_s(),))
         db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_seen', ?)", (self.now_s(),))

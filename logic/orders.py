@@ -29,7 +29,7 @@ class OrdersMixin(Core):
         sh = self.db.row("SELECT * FROM shifts WHERE staff_id = ? AND clock_out IS NULL", (staff_id,))
         if sh is None:
             raise ValidationError("No open shift to close")
-        busy = self.db.value("SELECT COUNT(*) FROM orders WHERE status = 'open' AND server_id = ? AND kind = 'dine_in'", (staff_id,))
+        busy = self.db.value("SELECT COUNT(*) FROM orders WHERE status IN ('open','sent','served') AND server_id = ? AND kind = 'dine_in'", (staff_id,))
         if busy:
             raise ValidationError("Hand over your open checks before clocking out")
         self.db.update("shifts", sh["id"], {"clock_out": self.now_s()})
@@ -86,7 +86,7 @@ class OrdersMixin(Core):
                 raise ValidationError("Pick a table for a dine-in check")
             if t["cleaning"]:
                 raise ValidationError("This table is being cleaned")
-            if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status = 'open'", (table_id,)):
+            if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
                 raise ValidationError("This table already has an open check")
             if guests > t["seats"] + 2:
                 raise ValidationError("Too many guests for this table")
@@ -141,6 +141,7 @@ class OrdersMixin(Core):
                                             "seat": int(seat or 0), "station": it["station"], "status": "draft", "note": (note or "").strip()[:140], "added_at": self.now_s()})
         for m in chosen:
             self.db.insert("order_item_mods", {"order_item_id": oi, "name": m["name"], "price": m["price"]})
+        self._sync_status(order_id)
         return self.detail(order_id)
 
     def change_line(self, line_id: int, qty: int | None = None, note: str | None = None, course: int | None = None, seat: int | None = None) -> dict[str, Any]:
@@ -175,6 +176,7 @@ class OrdersMixin(Core):
         self.open_order(li["order_id"])
         if li["status"] == "draft":
             self.db.run("DELETE FROM order_items WHERE id = ?", (line_id,))
+            self._sync_status(li["order_id"])
             return self.detail(li["order_id"])
         if li["status"] == "void":
             raise ValidationError("This item is already void")
@@ -188,6 +190,7 @@ class OrdersMixin(Core):
             self.db.insert("waste_log", {"item_id": li["item_id"], "qty": li["qty"], "reason": reason.strip(), "cost": money(it["cost"] * li["qty"]), "staff_id": staff_id, "at": self.now_s()})
         self.db.update("order_items", line_id, {"status": "void"})
         self.db.insert("voids", {"order_id": li["order_id"], "order_item_id": line_id, "amount": value, "reason": reason.strip(), "staff_id": staff_id, "approved_by": approver, "at": self.now_s()})
+        self._sync_status(li["order_id"])
         return self.detail(li["order_id"])
 
     def set_guests(self, order_id: int, guests: int) -> dict[str, Any]:
@@ -206,6 +209,31 @@ class OrdersMixin(Core):
         self.take_stock(li["item_id"], li["qty"], f"order {li['order_id']}")
         self.db.update("order_items", li["id"], {"status": "fired", "fired_at": self.now_s()})
 
+    def sync_live_statuses(self) -> None:
+        """Bring every live check's own state in line with its items. Runs at start-up."""
+        for r in self.db.rows("SELECT id FROM orders WHERE status IN ('open','sent','served')"):
+            self._sync_status(int(r["id"]))
+
+    def _sync_status(self, order_id: int) -> None:
+        """Keep the check's own state in step with its items: open, sent, served.
+
+        Nothing on the check has gone to the kitchen yet - open. Some items are
+        with the kitchen or on the table - sent. Every item has been served -
+        served. A paid or void check is left alone.
+        """
+        o = self.order_row(order_id)
+        if o["status"] in ("paid", "void"):
+            return
+        st = [r["status"] for r in self.db.rows("SELECT status FROM order_items WHERE order_id = ? AND status != 'void'", (order_id,))]
+        if not st or all(s == "draft" for s in st):
+            new = "open"
+        elif all(s == "served" for s in st):
+            new = "served"
+        else:
+            new = "sent"
+        if new != o["status"]:
+            self.db.update("orders", order_id, {"status": new})
+
     def send(self, order_id: int) -> dict[str, Any]:
         self.open_order(order_id)
         drafts = self.db.rows("SELECT * FROM order_items WHERE order_id = ? AND status = 'draft' ORDER BY course, id", (order_id,))
@@ -221,6 +249,7 @@ class OrdersMixin(Core):
                 self._fire(li)
             else:
                 self.db.update("order_items", li["id"], {"status": "held"})
+        self._sync_status(order_id)
         return self.detail(order_id)
 
     def fire_course(self, order_id: int, course: int) -> dict[str, Any]:
@@ -232,6 +261,7 @@ class OrdersMixin(Core):
             if self.portions(li["item_id"]) < li["qty"]:
                 raise ValidationError("An item ran out of stock, remove it and try again")
             self._fire(li)
+        self._sync_status(order_id)
         return self.detail(order_id)
 
     def bump(self, line_ids: list[int]) -> dict[str, Any]:
@@ -243,6 +273,7 @@ class OrdersMixin(Core):
             if li["status"] != "fired":
                 raise ValidationError("Only items being cooked can be bumped")
             self.db.update("order_items", lid, {"status": "ready", "ready_at": self.now_s()})
+            self._sync_status(int(li["order_id"]))
             n += 1
         return {"bumped": n}
 
@@ -262,6 +293,7 @@ class OrdersMixin(Core):
             if li["status"] != "ready":
                 raise ValidationError("Only ready items can be served")
             self.db.update("order_items", lid, {"status": "served", "served_at": self.now_s()})
+            self._sync_status(int(li["order_id"]))
             n += 1
         return {"served": n}
 
@@ -276,7 +308,7 @@ class OrdersMixin(Core):
             "SELECT oi.*, o.code, o.kind, o.guests, o.note AS order_note, o.guest_name, o.opened_at, t.label AS table_label, i.prep_min, s.name AS server "
             "FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN items i ON i.id = oi.item_id "
             "LEFT JOIN tables t ON t.id = o.table_id LEFT JOIN staff s ON s.id = o.server_id "
-            "WHERE o.status = 'open' AND oi.status IN ('fired','held','ready') ORDER BY oi.fired_at, oi.id")
+            "WHERE o.status IN ('open','sent','served') AND oi.status IN ('fired','held','ready') ORDER BY oi.fired_at, oi.id")
         mods = self.db.rows("SELECT order_item_id, name FROM order_item_mods")
         mm: dict[int, list[str]] = {}
         for m in mods:
@@ -318,7 +350,7 @@ class OrdersMixin(Core):
         rows = self.db.rows(
             "SELECT oi.id, oi.order_id, oi.name, oi.qty, oi.seat, oi.course, oi.ready_at, o.code, o.kind, o.guest_name, t.label AS table_label, s.name AS server "
             "FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN tables t ON t.id = o.table_id LEFT JOIN staff s ON s.id = o.server_id "
-            "WHERE o.status = 'open' AND oi.status = 'ready' ORDER BY oi.ready_at")
+            "WHERE o.status IN ('open','sent','served') AND oi.status = 'ready' ORDER BY oi.ready_at")
         groups: dict[int, dict[str, Any]] = {}
         for r in rows:
             g = groups.setdefault(int(r["order_id"]), {"order_id": r["order_id"], "code": r["code"], "kind": r["kind"], "table": r["table_label"] or "",
@@ -469,7 +501,7 @@ class OrdersMixin(Core):
         return rows
 
     def my_checks(self, staff_id: int) -> list[dict[str, Any]]:
-        rows = self.orders("open")
+        rows = [r for r in self.orders("") if r["status"] in ("open", "sent", "served")]
         return [r for r in rows if r["server"] and self.order_row(int(r["id"]))["server_id"] == staff_id] if staff_id else rows
 
     def guest_order(self, name: str, phone: str, kind: str, items: list[dict[str, Any]], pickup_minutes: int, promo: str = "", table_label: str = "",
@@ -506,7 +538,7 @@ class OrdersMixin(Core):
             self.send(oid)
             self.pay(oid, method if method in ("card", "wallet") else "card", None, 0, None)
         except ValidationError:
-            self.db.run("DELETE FROM orders WHERE id = ? AND status = 'open'", (oid,))
+            self.db.run("DELETE FROM orders WHERE id = ? AND status IN ('open','sent','served')", (oid,))
             raise
         return self.order_status(self.order_row(oid)["code"])
 

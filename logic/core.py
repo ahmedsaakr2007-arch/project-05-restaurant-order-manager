@@ -95,7 +95,7 @@ class Core:
 
     def open_order(self, oid: int) -> dict[str, Any]:
         r = self.order_row(oid)
-        if r["status"] != "open":
+        if r["status"] not in ("open", "sent", "served"):
             raise ValidationError("This check is already closed")
         return r
 

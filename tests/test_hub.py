@@ -148,6 +148,61 @@ class HubTestCase(unittest.TestCase):
         rep = self.hub.report(start, day)
         self.assertIn("sales", rep)
 
+    def test_check_goes_open_sent_served_paid(self):
+        oid = self.new_check()
+        self.assertEqual(self.hub.order_row(oid)["status"], "open")
+        self.hub.add_item(oid, self.burger, 1)
+        self.assertEqual(self.hub.order_row(oid)["status"], "open")
+        self.hub.send(oid)
+        self.assertEqual(self.hub.order_row(oid)["status"], "sent")
+        self.hub.bump([r["id"] for r in self.hub.detail(oid)["lines"]])
+        self.assertEqual(self.hub.order_row(oid)["status"], "sent")
+        self.hub.serve_order(oid)
+        self.assertEqual(self.hub.order_row(oid)["status"], "served")
+        # a second order on the same table is still refused while this one is open
+        with self.assertRaises(ValidationError):
+            self.hub.seat_walk_in(self.hub.order_row(oid)["table_id"], 2, self.server)
+        # the check is still workable: add a drink and it goes back to sent
+        self.hub.add_item(oid, self.cola, 1)
+        self.assertEqual(self.hub.order_row(oid)["status"], "sent")
+        self.hub.send(oid)
+        self.hub.bump([r["id"] for r in self.hub.detail(oid)["lines"] if r["status"] == "fired"])
+        self.hub.serve_order(oid)
+        self.assertEqual(self.hub.order_row(oid)["status"], "served")
+        self.hub.pay(oid, "card", None, 0, self.server)
+        self.assertEqual(self.hub.order_row(oid)["status"], "paid")
+        with self.assertRaises(ValidationError):
+            self.hub.add_item(oid, self.burger, 1)
+
+    def test_upgrade_lets_an_old_database_carry_sent_and_served(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "schema.sql"), encoding="utf-8") as fh:
+            text = fh.read()
+        start = text.index("CREATE TABLE orders (")
+        create = text[start:text.index("\n);", start) + 3]
+        old_create = create.replace("('open','sent','served','paid','void')", "('open','paid','void')")
+        self.assertNotEqual(create, old_create)
+        con = self.db.connect()
+        con.commit()
+        con.execute("PRAGMA foreign_keys = OFF")
+        con.execute("PRAGMA legacy_alter_table = ON")
+        con.execute("ALTER TABLE orders RENAME TO orders_keep")
+        con.execute(old_create)
+        cols = [r[1] for r in con.execute("PRAGMA table_info(orders_keep)").fetchall()]
+        pick = ", ".join("CASE WHEN status IN ('open','paid','void') THEN status ELSE 'open' END" if c == "status" else c for c in cols)
+        con.execute("INSERT INTO orders (" + ", ".join(cols) + ") SELECT " + pick + " FROM orders_keep")
+        con.execute("DROP TABLE orders_keep")
+        con.commit()
+        con.commit()
+        con.execute("PRAGMA legacy_alter_table = OFF")
+        con.execute("PRAGMA foreign_keys = ON")
+        self.db.upgrade()
+        sql = con.execute("SELECT sql FROM sqlite_master WHERE name = 'orders'").fetchone()[0]
+        self.assertIn("'served'", sql)
+        oid = self.new_check()
+        self.hub.add_item(oid, self.burger, 1)
+        self.hub.send(oid)
+        self.assertEqual(self.hub.order_row(oid)["status"], "sent")
+
 
 if __name__ == "__main__":
     unittest.main()

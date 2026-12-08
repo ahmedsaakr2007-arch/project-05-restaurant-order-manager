@@ -156,7 +156,7 @@ CREATE TABLE orders (
   reservation_id INTEGER REFERENCES reservations(id),
   guest_name TEXT NOT NULL DEFAULT '',
   guests INTEGER NOT NULL DEFAULT 1,
-  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','paid','void')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','sent','served','paid','void')),
   opened_at TEXT NOT NULL,
   closed_at TEXT,
   promo_id INTEGER REFERENCES promotions(id),

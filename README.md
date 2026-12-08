@@ -36,3 +36,31 @@ from the Icons folder, and in Advanced -> Hidden Imports add `webview`,
 `webview.platforms.winforms`, `webview.platforms.edgechromium`, `clr` and
 `clr_loader`. PyInstaller's bundled hooks then copy the WebView2 and .NET files
 by themselves.
+
+---
+
+## Check states
+
+A check (an order) has a state of its own, next to the state of each item on it:
+
+| State | What it means |
+|---|---|
+| Open | nothing on the check has gone to the kitchen yet |
+| Sent | at least one item is with the kitchen or on the table |
+| Served | every item on the check has been served |
+| Paid | the check is settled and the table goes to cleaning |
+| Void | the check was cancelled |
+
+The state follows the items by itself: sending moves the check to Sent, serving
+the last item moves it to Served, and adding a drink to a served check puts it
+back to Sent. A Sent or Served check still holds its table and can still take
+items, be fired course by course and be paid. The Checks list filters on all
+five, and the order screen shows the state next to the table name.
+
+## Screens
+
+| Screen | What it shows |
+|---|---|
+| `screenshots/order-screen.png` | the order screen, with the check's state and a "Serve N ready" action |
+| `screenshots/kitchen.png` | the kitchen display, oldest ticket first, with per-ticket bump |
+| `screenshots/checks.png` | the Checks list filtered to the Sent state |

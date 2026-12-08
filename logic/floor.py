@@ -19,7 +19,7 @@ class FloorMixin(OrdersMixin):
     def floor(self) -> dict[str, Any]:
         areas = self.db.rows("SELECT * FROM areas ORDER BY id")
         tables = self.db.rows("SELECT * FROM tables WHERE active = 1 ORDER BY id")
-        orders = {r["table_id"]: r for r in self.db.rows("SELECT * FROM orders WHERE status = 'open' AND table_id IS NOT NULL AND kind = 'dine_in'")}
+        orders = {r["table_id"]: r for r in self.db.rows("SELECT * FROM orders WHERE status IN ('open','sent','served') AND table_id IS NOT NULL AND kind = 'dine_in'")}
         soon = self.now() + timedelta(minutes=60)
         res = self.db.rows("SELECT * FROM reservations WHERE day = ? AND status = 'booked' AND table_id IS NOT NULL ORDER BY at", (self.today(),))
         by_res: dict[int, dict[str, Any]] = {}
@@ -68,7 +68,7 @@ class FloorMixin(OrdersMixin):
         t = self.db.row("SELECT * FROM tables WHERE id = ?", (table_id,))
         if t is None:
             raise ValidationError("Table not found")
-        if dirty and self.db.row("SELECT id FROM orders WHERE table_id = ? AND status = 'open'", (table_id,)):
+        if dirty and self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
             raise ValidationError("A guest is still at this table")
         self.db.update("tables", table_id, {"cleaning": 1 if dirty else 0})
         return {"id": table_id, "cleaning": dirty}
@@ -82,7 +82,7 @@ class FloorMixin(OrdersMixin):
             raise ValidationError("Table not found")
         if t["cleaning"]:
             raise ValidationError("This table is being cleaned")
-        if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status = 'open'", (table_id,)):
+        if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
             raise ValidationError("This table already has an open check")
         if o["guests"] > t["seats"] + 2:
             raise ValidationError("Too many guests for this table")
