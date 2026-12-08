@@ -43,6 +43,30 @@ class Database:
 
     reset = init_schema
 
+    def upgrade(self) -> None:
+        """Let an older database carry the order-level 'sent' and 'served' states.
+
+        The orders table is rebuilt from the definition in schema.sql, because a
+        CHECK constraint cannot be altered in place. The rows are copied over.
+        """
+        con = self.connect()
+        row = con.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'orders'").fetchone()
+        if row is None or "'sent'" in row[0]:
+            return
+        with open(SCHEMA_PATH, encoding="utf-8") as fh:
+            text = fh.read()
+        start = text.index("CREATE TABLE orders (")
+        create = text[start:text.index("\n);", start) + 3]
+        con.commit()
+        con.execute("PRAGMA foreign_keys = OFF")
+        con.execute("PRAGMA legacy_alter_table = ON")
+        con.executescript("ALTER TABLE orders RENAME TO orders_old;\n" + create + "\n"
+                          "INSERT INTO orders SELECT * FROM orders_old;\n"
+                          "DROP TABLE orders_old;\n")
+        con.commit()
+        con.execute("PRAGMA legacy_alter_table = OFF")
+        con.execute("PRAGMA foreign_keys = ON")
+
     def rows(self, sql: str, args: Iterable[Any] = ()) -> list[dict[str, Any]]:
         return [dict(r) for r in self.connect().execute(sql, tuple(args)).fetchall()]
 

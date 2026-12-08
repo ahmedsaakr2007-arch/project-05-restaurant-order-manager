@@ -21,8 +21,10 @@ def get_hub() -> EmberHub:
         print("Empty database - loading sample data (about 20 seconds) ...")
         seed(db.path)
     db.connect()
+    db.upgrade()
     hub = EmberHub(db)
     hub.rebase()
+    hub.sync_live_statuses()
     return hub
 
 

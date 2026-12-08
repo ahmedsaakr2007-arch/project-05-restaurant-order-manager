@@ -101,7 +101,7 @@
         var out = !it.available;
         return h('button', {type: 'button', class: 'ptile' + (out ? ' out' : ''), style: {background: c.color}, onclick: function () {
           if (out) { K.toast(it.eighty_six ? 'This item is 86\'d for today' : 'Out of stock', 'error'); return; }
-          if (o.status !== 'open') return;
+          if (o.status === 'paid' || o.status === 'void') return;
           if (it.groups.length || o.kind === 'dine_in') itemDialog(it, o, function (p) { p.order_id = id; act(A('order/item', p)); });
           else act(A('order/item', {order_id: id, item_id: it.id, qty: 1, mods: []}));
         }}, it.portions < 6 && !out ? h('span', {class: 'tag'}, it.portions + ' left') : out ? h('span', {class: 'tag'}, '86') : null, h('span', null, it.name), h('em', null, EM.money(it.price)));
@@ -121,7 +121,7 @@
       K.clear(checkBox);
       var t = o.totals, drafts = o.lines.filter(function (l) { return l.status === 'draft'; }), held = {};
       o.lines.forEach(function (l) { if (l.status === 'held') held[l.course] = true; });
-      checkBox.appendChild(h('div', {class: 'check-head'}, h('div', null, h('b', null, (o.table ? 'Table ' + o.table : EM.kindLabel(o.kind)) + '  ' + o.code), h('small', null, (o.server || 'No server') + '  ' + o.minutes + ' min  ' + (o.customer ? o.customer.name : o.guest_name || ''))),
+      checkBox.appendChild(h('div', {class: 'check-head'}, h('div', null, h('b', null, (o.table ? 'Table ' + o.table : EM.kindLabel(o.kind)) + '  ' + o.code), h('small', null, (o.server || 'No server') + '  ' + o.minutes + ' min  ' + (o.customer ? o.customer.name : o.guest_name || '')), h('div', {style: {marginTop: '6px'}}, EM.statusBadge(o.status))),
         h('div', {class: 'row'}, o.kind === 'dine_in' ? h('button', {class: 'btn sm ghost', onclick: function () {
           var g = K.input({type: 'number', min: 1, max: 20, value: o.guests}); var m = K.modal('Guests at the table', K.field('Guests', g), [h('button', {class: 'btn primary', onclick: function () { m.close(); act(A('order/guests', {order_id: id, guests: +g.value})); }}, 'Save')]);
         }}, K.icon('users', 14), String(o.guests)) : null, h('button', {class: 'icon-btn', 'aria-label': 'Close', style: {color: '#fff'}, onclick: function () { EM.go(o.kind === 'dine_in' ? 'floor' : 'orders'); }}, K.icon('x', 18)))));
@@ -129,9 +129,9 @@
       if (!o.lines.length) body.appendChild(h('p', {class: 'empty'}, 'Tap a dish to start the check'));
       [1, 2, 3].forEach(function (c) {
         var ls = o.lines.filter(function (l) { return l.course === c; }); if (!ls.length) return;
-        body.appendChild(h('div', {class: 'course-h'}, h('span', null, o.kind === 'dine_in' ? 'Course ' + c : 'Items'), held[c] && o.status === 'open' ? h('button', {class: 'btn sm primary', onclick: function () { act(A('order/fire', {order_id: id, course: c})); }}, K.icon('flame', 14), 'Fire course ' + c) : null));
+        body.appendChild(h('div', {class: 'course-h'}, h('span', null, o.kind === 'dine_in' ? 'Course ' + c : 'Items'), held[c] && o.status !== 'paid' && o.status !== 'void' ? h('button', {class: 'btn sm primary', onclick: function () { act(A('order/fire', {order_id: id, course: c})); }}, K.icon('flame', 14), 'Fire course ' + c) : null));
         ls.forEach(function (l) {
-          body.appendChild(h('div', {class: 'cl' + (l.status === 'void' ? ' void' : ''), onclick: function () { if (o.status === 'open' && l.status !== 'void') lineDialog(l); }}, h('span', {class: 'q'}, String(l.qty)),
+          body.appendChild(h('div', {class: 'cl' + (l.status === 'void' ? ' void' : ''), onclick: function () { if (o.status !== 'paid' && o.status !== 'void' && l.status !== 'void') lineDialog(l); }}, h('span', {class: 'q'}, String(l.qty)),
             h('div', null, h('b', null, l.name), h('span', {class: 'st ' + l.status}, l.status === 'draft' ? 'New' : l.status === 'fired' ? 'Cooking' : l.status === 'held' ? 'Held' : l.status === 'ready' ? 'Ready' : l.status === 'served' ? 'Served' : 'Void'),
               l.mods.length ? h('small', null, l.mods.map(function (m) { return m.name; }).join(', ')) : null, l.note ? h('small', null, 'Note: ' + l.note) : null, l.seat ? h('small', null, 'Seat ' + l.seat) : null, l.happy ? h('small', {class: 'minus'}, 'Happy hour') : null),
             h('b', null, EM.money(l.line))));
@@ -145,12 +145,14 @@
       sums.appendChild(h('div', {class: 'total'}, h('span', null, t.paid ? 'Due' : 'Total'), h('span', null, EM.money(t.paid ? t.due : t.total))));
       checkBox.appendChild(sums);
       var acts = h('div', {class: 'check-actions'});
-      if (o.status === 'open') {
+      var ready = o.lines.filter(function (l) { return l.status === 'ready'; }).map(function (l) { return l.id; });
+      if (o.status !== 'paid' && o.status !== 'void') {
         acts.appendChild(h('button', {class: 'btn primary wide', disabled: !drafts.length, onclick: function () { act(A('order/send', {order_id: id})).then(function () { K.toast('Sent to the kitchen'); }); }}, K.icon('flame', 16), 'Send ' + (drafts.length ? drafts.reduce(function (s, l) { return s + l.qty; }, 0) + ' items' : 'to kitchen')));
         acts.appendChild(h('button', {class: 'btn ghost', onclick: function () { guestDialog(); }}, K.icon('user', 16), o.customer ? o.customer.name.split(' ')[0] : 'Guest'));
         acts.appendChild(h('button', {class: 'btn ghost', onclick: function () { offerDialog(); }}, K.icon('tag', 16), 'Offers'));
         acts.appendChild(h('button', {class: 'btn ghost', onclick: function () { receipt(o); }}, K.icon('printer', 16), 'Receipt'));
         acts.appendChild(h('button', {class: 'btn ghost', onclick: function () { moreDialog(); }}, K.icon('menu', 16), 'More'));
+        if (ready.length) acts.appendChild(h('button', {class: 'btn ghost wide', onclick: function () { act(A('serve', {ids: ready})).then(function () { K.toast('Served'); }); }}, 'Serve ' + ready.length + ' ready'));
         acts.appendChild(h('button', {class: 'btn soft wide', disabled: !t.items || drafts.length > 0, onclick: function () { payDialog(); }}, K.icon('wallet', 16), 'Pay ' + EM.money(t.due)));
       } else acts.appendChild(h('div', {class: 'wide row between'}, EM.statusBadge(o.status), h('button', {class: 'btn ghost', onclick: function () { receipt(o); }}, 'Receipt')));
       checkBox.appendChild(acts);
@@ -270,10 +272,10 @@
   T.orders = function (root) {
     root.className = 'main tmain';
     var st = T._os || 'open', box = h('div');
-    root.appendChild(EM.title('Checks', 'Open and closed checks, newest first', h('div', {class: 'seg'}, [['open', 'Open'], ['paid', 'Paid'], ['void', 'Void'], ['', 'All']].map(function (x) { return h('button', {type: 'button', class: st === x[0] ? 'on' : '', onclick: function () { T._os = x[0]; K.refresh(); }}, x[1]); }))));
+    root.appendChild(EM.title('Checks', 'Open and closed checks, newest first', h('div', {class: 'seg'}, [['open', 'Open'], ['sent', 'Sent'], ['served', 'Served'], ['paid', 'Paid'], ['void', 'Void'], ['', 'All']].map(function (x) { return h('button', {type: 'button', class: st === x[0] ? 'on' : '', onclick: function () { T._os = x[0]; K.refresh(); }}, x[1]); }))));
     root.appendChild(box);
     A('orders?' + EM.qs({status: st})).then(function (rows) {
-      box.appendChild(K.card('', K.table({search: true, pageSize: 12, rows: rows, empty: 'No checks here', onRow: function (r) { if (r.status === 'open') EM.go('order', String(r.id)); else A('order?id=' + r.id).then(EM.receipt); },
+      box.appendChild(K.card('', K.table({search: true, pageSize: 12, rows: rows, empty: 'No checks here', onRow: function (r) { if (r.status === 'open' || r.status === 'sent' || r.status === 'served') EM.go('order', String(r.id)); else A('order?id=' + r.id).then(EM.receipt); },
         cols: [{key: 'code', label: 'Check'}, {key: 'kind', label: 'Type', render: function (r) { return EM.kindLabel(r.kind) + (r.table_label ? '  ' + r.table_label : ''); }}, {key: 'server', label: 'Server', render: function (r) { return r.server || r.guest_name || 'Online'; }},
           {key: 'opened_at', label: 'Opened', render: function (r) { return K.date(r.opened_at.slice(0, 10), {day: 'numeric', month: 'short'}) + ' ' + EM.time(r.opened_at); }}, {key: 'items', label: 'Items', align: 'right'}, {key: 'total', label: 'Total', align: 'right', render: function (r) { return EM.money(r.total); }},
           {key: 'status', label: 'Status', render: function (r) { return EM.statusBadge(r.status); }}]})));
