@@ -61,13 +61,21 @@
   function gbar(name) {
     var bar = document.getElementById('tbar');
     K.clear(bar); bar.className = 'gbar no-print';
-    var n = [];
-    try { n = JSON.parse(localStorage.getItem('em_basket') || '[]'); } catch (e) { n = []; }
+    var bs = 0;
+    try { bs = JSON.parse(localStorage.getItem('em_basket') || '[]').reduce(function (s, l) { return s + (l.qty || 0); }, 0); } catch (e) { bs = 0; }
     var links = h('nav', {class: 'row grow'});
-    EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]}, K.icon(x[1], 16), x[2])); });
-    bar.appendChild(h('a', {class: 'brandmark', href: '#/menu'}, h('i', null, K.icon('flame', 20)), 'Ember'));
-    bar.appendChild(links); bar.appendChild(K.langPicker()); bar.appendChild(K.themeButton());
-    bar.appendChild(h('button', {class: 'btn ghost sm', type: 'button', onclick: signOut}, K.icon('lock', 14), 'Staff sign in'));
+    var SHORT = {menu: 'Menu', reserve: 'Book', track: 'Track'};
+    EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
+      K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
+    links.appendChild(h('a', {class: 'glink gbasket' + (bs ? ' has' : ''), href: '#/menu', 'aria-label': bs ? 'Basket, ' + bs + ' items' : 'Basket, empty'},
+      K.icon('cart', 16), h('span', {class: 'gl'}, 'Basket' + (bs ? ' (' + bs + ')' : '')), h('span', {class: 'gs'}, bs ? String(bs) : '')));
+    bar.appendChild(h('a', {class: 'brandmark', href: '#/menu', 'aria-label': 'Ember'}, h('i', null, K.icon('flame', 20)), h('span', {class: 'bt'}, 'Ember')));
+    bar.appendChild(links);
+    var panel = h('div', {class: 'gmore-panel', hidden: true}, K.langPicker(), K.themeButton(),
+      h('button', {class: 'btn ghost sm', type: 'button', onclick: signOut}, K.icon('lock', 14), 'Staff sign in'));
+    var more = h('button', {class: 'icon-btn gmore-btn', type: 'button', 'aria-label': 'More options', 'aria-expanded': 'false',
+      onclick: function () { var open = panel.hidden; panel.hidden = !open; more.setAttribute('aria-expanded', open ? 'true' : 'false'); }}, K.icon('menu', 18));
+    bar.appendChild(h('div', {class: 'gmore'}, more, panel));
   }
 
   function side(name) {
