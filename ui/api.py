@@ -36,6 +36,7 @@ def build_routes(hub: EmberHub) -> dict[str, Callable[[dict, dict], Any]]:
         "/api/guest/menu": lambda q, b: hub.menu(),
         "/api/guest/order": lambda q, b: hub.guest_order(b.get("name", ""), b.get("phone", ""), b.get("kind", "pickup"), b.get("items", []), b.get("minutes", 0),
                                                          b.get("promo", ""), b.get("table", ""), b.get("method", "card"), b.get("note", "")),
+        "/api/guest/quote": lambda q, b: hub.guest_quote(b.get("items", []), b.get("promo", ""), b.get("kind", "pickup")),
         "/api/guest/status": lambda q, b: hub.order_status(q.get("code", "")),
         "/api/guest/feedback": lambda q, b: hub.add_feedback(b.get("code", ""), b.get("rating", 0), b.get("comment", "")),
         "/api/guest/slots": lambda q, b: hub.slots(q.get("day", ""), int(q.get("party", 2))),
