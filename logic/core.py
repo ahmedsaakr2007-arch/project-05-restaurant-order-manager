@@ -25,6 +25,7 @@ Business rules (R1-R20) are enforced in the mixins that import this base:
 
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta
 from typing import Any, Callable
 
@@ -44,6 +45,8 @@ LEAD_MIN = 15
 RES_LEN = 100
 GRACE = 15
 OPEN_H, CLOSE_H = 12, 23
+VENUE_TZ = ZoneInfo("Africa/Cairo")
+VENUE_TZ_LABEL = "Cairo time"
 STATIONS = ("grill", "fry", "cold", "pastry", "bar", "pass")
 FMT = "%Y-%m-%d %H:%M:%S"
 
@@ -59,7 +62,10 @@ def parse(s: str) -> datetime:
 class Core:
     def __init__(self, db: Database):
         self.db = db
-        self.clock: Callable[[], datetime] = datetime.now
+        # The venue's clock, not the server's: Vercel runs in UTC, and a demo that
+        # computes 'is this slot in the past?' in UTC offers times that have already
+        # gone by for the guest standing in the restaurant.
+        self.clock: Callable[[], datetime] = lambda: datetime.now(VENUE_TZ).replace(tzinfo=None)
 
     def now(self) -> datetime:
         return self.clock().replace(microsecond=0)
