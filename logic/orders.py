@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import random
+
 from datetime import timedelta
 from typing import Any
 
@@ -97,7 +99,11 @@ class OrdersMixin(Core):
         oid = self.db.insert("orders", {"code": "TMP", "kind": kind, "table_id": table_id, "server_id": server_id, "customer_id": customer_id,
                                         "reservation_id": reservation_id, "guest_name": guest_name.strip(), "guests": guests, "opened_at": self.now_s(),
                                         "pickup_at": pickup_at, "source": source, "note": note})
-        self.db.update("orders", oid, {"code": f"E-{1000 + oid}"})
+        # Two instances of this demo seed their own database, so a code made only
+        # from the row id can repeat across them. A two-character suffix keeps
+        # codes distinct between instances as well as within one.
+        suffix = "".join(random.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(2))
+        self.db.update("orders", oid, {"code": f"E-{1000 + oid}{suffix}"})
         if reservation_id:
             self.db.update("reservations", reservation_id, {"status": "seated"})
         return oid
@@ -503,6 +509,40 @@ class OrdersMixin(Core):
     def my_checks(self, staff_id: int) -> list[dict[str, Any]]:
         rows = [r for r in self.orders("") if r["status"] in ("open", "sent", "served")]
         return [r for r in rows if r["server"] and self.order_row(int(r["id"]))["server_id"] == staff_id] if staff_id else rows
+
+    def guest_quote(self, items: list[dict[str, Any]], promo: str = "", kind: str = "pickup") -> dict[str, Any]:
+        """What this basket costs, computed by the same code that charges it.
+
+        A throwaway order is built, totals() is read off it and it is deleted again,
+        so a promo code is checked against the real promotions table and happy-hour
+        discounts come out exactly as they will at checkout.
+        """
+        if not items:
+            raise ValidationError("Your basket is empty")
+        oid = self.new_order("online", None, None, 1, None, "", None, None, "web", "quote")
+        try:
+            for ln in items:
+                self.add_item(oid, int(ln["item_id"]), int(ln.get("qty", 1)), [int(x) for x in ln.get("mods", [])], str(ln.get("note", "")))
+            code = (promo or "").strip().upper()
+            note = ""
+            if code:
+                p = self.db.row("SELECT * FROM promotions WHERE code = ?", (code,))
+                if p is None or not p["active"]:
+                    note = "That promo code is not valid"
+                elif self.totals(oid)["subtotal"] < p["min_total"]:
+                    note = "The order is below the minimum for this code"
+                else:
+                    self.db.update("orders", oid, {"promo_id": p["id"]})
+            t = self.totals(oid)
+            return {"subtotal": t["subtotal"], "happy": t["happy"], "promo": t["promo"], "discount": t["discount"],
+                    "loyalty": t["loyalty"], "service": t["service"], "tax": t["tax"], "total": t["total"],
+                    "promo_code": t["promo_code"], "promo_note": note, "minimum": ONLINE_MIN,
+                    "short": money(max(0.0, ONLINE_MIN - t["subtotal"]))}
+        finally:
+            for r in self.db.rows("SELECT id FROM order_items WHERE order_id = ?", (oid,)):
+                self.db.run("DELETE FROM order_item_mods WHERE order_item_id = ?", (r["id"],))
+            self.db.run("DELETE FROM order_items WHERE order_id = ?", (oid,))
+            self.db.run("DELETE FROM orders WHERE id = ?", (oid,))
 
     def guest_order(self, name: str, phone: str, kind: str, items: list[dict[str, Any]], pickup_minutes: int, promo: str = "", table_label: str = "",
                     method: str = "card", note: str = "") -> dict[str, Any]:
