@@ -219,7 +219,7 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .gcats { position: sticky; top: 59px; z-index: 30; background: var(--page-bg); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; margin-bottom: 6px; }
 .gcats button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 8px 16px; font-weight: 700; cursor: pointer; } .gcats button.on { background: var(--nav); color: #fff; border-color: var(--nav); }
 .gsec h3 { margin: 18px 0 10px; font-size: 20px; }
-.gitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.gitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
 .gcard { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; text-align: start; color: var(--ink); }
 .gcard:hover { border-color: var(--accent); box-shadow: var(--shadow); }
 .gcard b { display: block; } .gcard p { color: var(--muted); font-size: 13px; margin: 3px 0 6px; } .gcard .price { font-weight: 800; }
@@ -232,7 +232,7 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .steps div { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); } .steps i { display: block; height: 8px; border-radius: 99px; background: var(--head); margin-bottom: 6px; } .steps .on { color: var(--ink); } .steps .on i { background: var(--accent); }
 .track-card { max-width: 640px; margin: 24px auto; }
 .stars { display: inline-flex; gap: 4px; } .stars button { border: 0; background: transparent; cursor: pointer; color: #C9CAD3; padding: 2px; } .stars button.on { color: #FFB020; }
-@media (max-width: 980px) { .gwrap { grid-template-columns: 1fr; } .hero-in { grid-template-columns: 1fr; } .hero svg { display: none; } .basket { position: static; } .pos { grid-template-columns: 1fr; } .check { position: static; max-height: none; } .hero-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; overflow-x: auto; } .side h6 { display: none; } }
+@media (max-width: 980px) { .gwrap { grid-template-columns: minmax(0, 1fr); } .hero-in { grid-template-columns: 1fr; } .hero svg { display: none; } .basket { position: static; } .pos { grid-template-columns: 1fr; } .check { position: static; max-height: none; } .hero-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; overflow-x: auto; } .side h6 { display: none; } }
 @media (max-width: 640px) { .main { padding: 14px; } .areas { grid-template-columns: 1fr; } .tbar .clock, .who span { display: none; } }
 
 .tbar a, .side a, .gbar a, .ttabs a { text-decoration: none; }
@@ -250,3 +250,15 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .glink.on { background: var(--accent-soft); color: var(--soft-ink); }
 .gbar nav.row { gap: 4px; margin-inline-start: 16px; }
 .bo > .main { padding: 22px 28px 60px; }
+
+/* Phone: the guest bar wraps instead of running off the screen, and the guest
+   pages get their own bottom padding so the demo bar never sits on a control. */
+@media (max-width: 720px) {
+  .gbar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px; }
+  .gbar .brandmark { font-size: 18px; }
+  .gbar nav.row { margin-inline-start: 0; flex: 1 1 100%; overflow-x: auto; gap: 4px; flex-wrap: nowrap; }
+  .gbar .glink { white-space: nowrap; padding: 6px 10px; font-size: 13px; }
+  .gwrap { padding: 14px 14px 96px; }
+  .gcats { top: 0; }
+  .basket { position: static; }
+}
