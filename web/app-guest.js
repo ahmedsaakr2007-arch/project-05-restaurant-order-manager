@@ -7,7 +7,7 @@
      server keeps a database per instance, so a basket can land on an instance
      that never saw it, and a reload should not lose it either. */
   function basket() { try { return JSON.parse(localStorage.getItem(BK) || '[]'); } catch (e) { return []; } }
-  function saveBasket(b) { try { localStorage.setItem(BK, JSON.stringify(b)); } catch (e) {} }
+  function saveBasket(b) { try { localStorage.setItem(BK, JSON.stringify(b)); } catch (e) {} if (EM.basketChanged) EM.basketChanged(); }
   function lineUnit(l) { return l.price + l.modPrice; }
   function total(b) { return b.reduce(function (s, l) { return s + lineUnit(l) * l.qty; }, 0); }
   var MIN_ORDER = 8;
