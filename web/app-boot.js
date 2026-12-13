@@ -102,7 +102,15 @@
 
   EM.start = function () {
     var s = EM.session();
-    if (!s) { show('portal', false); show('gate', true); EM.showGate(); return; }
+    if (!s) {
+      /* A visitor is a guest unless they asked for the staff gate: staff sign-in
+         is a deliberate choice (the "Staff sign in" button, or #/staff), never
+         something a guest link drops you into. */
+      var want = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+      if (want === 'staff') { show('portal', false); show('gate', true); EM.showGate(); return; }
+      EM.setSession({role: 'guest', name: 'Guest'});
+      s = EM.session();
+    }
     show('gate', false); show('portal', true);
     var role = s.role, pages = pagesFor(role), main = document.getElementById('main');
     if (!allowed(role, (location.hash || '').replace(/^#\/?/, '').split('/')[0] || first(role))) location.hash = '#/' + first(role);
