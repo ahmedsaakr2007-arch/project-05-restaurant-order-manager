@@ -31,8 +31,8 @@ time. Closing the window stops the server.
 | `python app.py --check` | build everything and exit |
 
 Building the .exe with auto-py-to-exe: **One File**, **Window Based**, Script
-Location `app.py`, Additional Files `web` -> `web` and `data` -> `data`, the icon
-from the Icons folder, and in Advanced -> Hidden Imports add `webview`,
+Location `app.py`, Additional Files `web` -> `web` and `data` -> `data`, an icon of your own
+(this repository does not ship one), and in Advanced -> Hidden Imports add `webview`,
 `webview.platforms.winforms`, `webview.platforms.edgechromium`, `clr` and
 `clr_loader`. PyInstaller's bundled hooks then copy the WebView2 and .NET files
 by themselves.
@@ -64,3 +64,16 @@ five, and the order screen shows the state next to the table name.
 | `screenshots/order-screen.png` | the order screen, with the check's state and a "Serve N ready" action |
 | `screenshots/kitchen.png` | the kitchen display, oldest ticket first, with per-ticket bump |
 | `screenshots/checks.png` | the Checks list filtered to the Sent state |
+
+## Diagrams
+
+The four design diagrams for the project, drawn before the build, are in `docs/`:
+
+![Use case diagram](docs/01-use-case-diagram.png)
+![Activity diagram](docs/02-activity-diagram.png)
+![Sequence diagram](docs/03-sequence-diagram.png)
+![Data flow diagram](docs/04-data-flow-diagram.png)
+
+## Licence
+
+MIT, in [LICENSE](LICENSE).
