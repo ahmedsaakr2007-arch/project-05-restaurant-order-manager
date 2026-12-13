@@ -3,8 +3,11 @@
   'use strict';
   var h = K.h, A = K.api, G = EM.GUEST;
   var BK = 'em_basket';
-  function basket() { try { return JSON.parse(sessionStorage.getItem(BK) || '[]'); } catch (e) { return []; } }
-  function saveBasket(b) { sessionStorage.setItem(BK, JSON.stringify(b)); }
+  /* The basket belongs to the visitor and is kept in this browser: the demo
+     server keeps a database per instance, so a basket can land on an instance
+     that never saw it, and a reload should not lose it either. */
+  function basket() { try { return JSON.parse(localStorage.getItem(BK) || '[]'); } catch (e) { return []; } }
+  function saveBasket(b) { try { localStorage.setItem(BK, JSON.stringify(b)); } catch (e) {} }
   function lineUnit(l) { return l.price + l.modPrice; }
   function total(b) { return b.reduce(function (s, l) { return s + lineUnit(l) * l.qty; }, 0); }
   var MIN_ORDER = 8;
@@ -58,7 +61,11 @@
         picks[g.id].forEach(function (id) { var o = g.options.filter(function (x) { return x.id === id; })[0]; ids.push(id); names.push(o.name); mp += o.price; });
       }
       var b = basket(); b.push({item_id: it.id, name: it.name, price: it.price, modPrice: mp, qty: qty, mods: ids, modNames: names, note: note.value});
-      saveBasket(b); m.close(); done(); K.toast('Added to your basket');
+      saveBasket(b); m.close(); done();
+      var run = total(basket()), short = Math.max(0, MIN_ORDER - run);
+      K.toast(short > 0
+        ? 'Added. ' + EM.money(run) + ' of the ' + EM.money(MIN_ORDER) + ' minimum - ' + EM.money(short) + ' to go.'
+        : 'Added. ' + EM.money(run) + ' in your basket, minimum met.');
     }}, 'Add to basket')]);
   }
 
@@ -100,17 +107,34 @@
       var tw = K.field('Table', table); tw.hidden = true;
       A('guest/tables').then(function (ts) { K.clear(table); ts.forEach(function (t) { table.appendChild(h('option', {value: t}, t)); }); });
       kind.addEventListener('change', function () { tw.hidden = kind.value !== 'qr'; mw.hidden = kind.value === 'qr'; });
-      var mw = K.field('Pick-up time', mins);
-      var m = K.modal('Checkout  ' + EM.money(total(b)), h('div', {class: 'stack'}, h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)),
+      var mw = K.field('Pick-up time (Cairo time)', mins);
+      var bill = h('div', {class: 'bill'}), note2 = h('small', {class: 'muted'}), pay = null;
+      function payload() { return {items: b.map(function (l) { return {item_id: l.item_id, qty: l.qty, mods: l.mods, note: l.note}; }), promo: promo.value, kind: kind.value}; }
+      function refresh() {
+        K.clear(bill);
+        A('guest/quote', payload()).then(function (q) {
+          bill.appendChild(totalsRows(q));
+          if (q.promo_note) note2.textContent = q.promo_note;
+          else if (q.promo_code) note2.textContent = q.promo_code + ' applied';
+          else note2.textContent = 'Tax and any discount are shown before you pay.';
+          if (pay) pay.textContent = 'Place order - ' + EM.money(q.total);
+        }).catch(function (e) { note2.textContent = (e && e.message) || 'Could not price this basket'; });
+      }
+      var m = K.modal('Checkout', h('div', {class: 'stack'}, h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)),
         h('div', {class: 'form-grid'}, K.field('How do you want it?', kind), mw, tw), h('div', {class: 'form-grid'}, K.field('Promo code', promo), K.field('Pay with', method)), K.field('Note', note),
-        h('small', {class: 'muted'}, 'Paid online. Try WELCOME10 for 10% off.')), [
+        bill, note2), [
         h('button', {class: 'btn ghost', onclick: function () { m.close(); }}, 'Cancel'),
-        h('button', {class: 'btn primary', onclick: function () {
+        pay = h('button', {class: 'btn primary', onclick: function () {
           A('guest/order', {name: name.value, phone: phone.value, kind: kind.value, items: b.map(function (l) { return {item_id: l.item_id, qty: l.qty, mods: l.mods, note: l.note}; }), minutes: +mins.value,
             promo: promo.value, table: table.value, method: method.value, note: note.value}).then(function (r) {
-            m.close(); saveBasket([]); localStorage.setItem('em_last_code', r.code); K.toast('Order placed, thank you'); EM.go('track', r.code);
+            m.close(); saveBasket([]); localStorage.setItem('em_last_code', r.code);
+            try { localStorage.setItem('em_order_' + r.code, JSON.stringify({saved_at: Date.now(), order: r})); } catch (e) {}
+            K.toast('Order placed, thank you'); EM.go('track', r.code);
           }).catch(K.fail);
-        }}, 'Pay and place order')]);
+        }}, 'Place order')]);
+      promo.addEventListener('change', refresh);
+      kind.addEventListener('change', refresh);
+      refresh();
     }
     A('guest/menu').then(function (d) {
       data = d; cat = d.categories[0].id; drawCats(); drawList(); drawBasket();
@@ -126,7 +150,7 @@
       data.categories.forEach(function (c) {
         var items = data.items.filter(function (i) { return i.category_id === c.id; }); if (!items.length) return;
         list.appendChild(h('section', {class: 'gsec', id: 'sec' + c.id}, h('h3', null, c.name), h('div', {class: 'gitems'}, items.map(function (it) {
-          return h('button', {type: 'button', class: 'gcard' + (it.available ? '' : ' out'), disabled: !it.available, onclick: function () { openItem(it, drawBasket); }},
+          return h('button', {type: 'button', class: 'gcard' + (it.available ? '' : ' out'), title: it.available ? null : 'Sold out today', onclick: function () { if (!it.available) { K.toast(it.name + ' is sold out today', 'error'); return; } openItem(it, drawBasket); }},
             h('div', null, h('b', null, it.name), h('p', null, it.description), h('div', {class: 'row'}, h('span', {class: 'price'}, EM.money(it.price)), tagBadges(it), it.available ? null : K.badge('Sold out', 'bad'))), pic(it));
         }))));
       });
@@ -136,7 +160,7 @@
   G.track = function (root) {
     root.className = 'main';
     var code = EM.arg() || localStorage.getItem('em_last_code') || '', box = h('div'), timer = null;
-    var inp = K.input({placeholder: 'For example E-1618', value: code});
+    var inp = K.input({placeholder: 'For example E-1618KA', value: code});
     root.appendChild(h('div', {class: 'track-card'}, EM.title('Track my order', 'Enter the code from your receipt'),
       h('div', {class: 'row'}, h('div', {class: 'grow'}, inp), K.btn('Show', 'primary', function () { EM.go('track', inp.value.trim()); })), box));
     function draw(r) {
@@ -159,7 +183,25 @@
         }
       }
     }
-    function load() { if (!code) return; A('guest/status?code=' + encodeURIComponent(code)).then(draw).catch(function (e) { K.clear(box); box.appendChild(h('p', {class: 'empty'}, e.message)); }); }
+    function local() {
+      try { var raw = localStorage.getItem('em_order_' + code); return raw ? JSON.parse(raw).order : null; } catch (e) { return null; }
+    }
+    function load() {
+      if (!code) return;
+      /* Draw the order this browser kept before asking the server, so a code
+         still shows its order when the request lands on an instance that has
+         never seen it. The server's answer replaces it when it arrives. */
+      var mine0 = local();
+      if (mine0) draw(mine0);
+      A('guest/status?code=' + encodeURIComponent(code)).then(function (r) {
+        try { localStorage.setItem('em_order_' + r.code, JSON.stringify({saved_at: Date.now(), order: r})); } catch (e) {}
+        draw(r);
+      }).catch(function (e) {
+        var mine = local();
+        if (mine) { draw(mine); return; }
+        K.clear(box); box.appendChild(h('p', {class: 'empty'}, e.message));
+      });
+    }
     load();
     timer = setInterval(function () { if (!K.$('.track-card')) { clearInterval(timer); return; } if (!K.$('.stars')) load(); }, 10000);
   };
@@ -168,10 +210,12 @@
     root.className = 'main';
     var party = K.select([1, 2, 3, 4, 5, 6, 7, 8, 10, 12], 2), day = K.input({type: 'date', value: K.today(), min: K.today()}), at = '', slots = h('div', {class: 'slots'}), out = h('div');
     var name = K.input({placeholder: 'Your name'}), phone = K.input({type: 'tel', placeholder: '01012345678'}), occ = K.select([['', 'No special occasion'], ['Birthday', 'Birthday'], ['Anniversary', 'Anniversary'], ['Business', 'Business meal']], ''), note = K.input({placeholder: 'Allergies, high chair, window seat'});
-    function loadSlots() { at = ''; A('guest/slots?day=' + day.value + '&party=' + party.value).then(function (r) { K.clear(slots); r.forEach(function (s) { slots.appendChild(h('button', {type: 'button', class: 'slot', disabled: !s.open, onclick: function () { at = s.at; Array.prototype.forEach.call(slots.children, function (c) { c.classList.toggle('on', c.textContent === s.at); }); }}, s.at)); }); }).catch(K.fail); }
+    function loadSlots() { at = ''; A('guest/slots?day=' + day.value + '&party=' + party.value).then(function (r) { K.clear(slots);
+      if (!r.some(function (s) { return s.open; })) slots.appendChild(h('small', {class: 'muted'}, 'No tables left for this date. Try another day.')); r.forEach(function (s) { slots.appendChild(h('button', {type: 'button', class: 'slot', disabled: !s.open, onclick: function () { at = s.at; Array.prototype.forEach.call(slots.children, function (c) { c.classList.toggle('on', c.textContent === s.at); }); }}, s.at)); }); }).catch(K.fail); }
     party.addEventListener('change', loadSlots); day.addEventListener('change', loadSlots);
-    root.appendChild(h('div', {class: 'track-card', style: {maxWidth: '760px'}}, EM.title('Book a table', 'We seat parties from 1 to 20. Bookings run from 12:00 to 22:00.'),
-      h('div', {class: 'card stack'}, h('div', {class: 'form-grid'}, K.field('Guests', party), K.field('Date', day)), K.field('Time', slots),
+    root.appendChild(h('div', {class: 'track-card', style: {maxWidth: '760px'}}, EM.title('Book a table', 'We seat parties from 1 to 20. Tables from 12:00, last seating 22:00, kitchen open until 23:00.'),
+      h('div', {class: 'card stack'}, h('div', {class: 'form-grid'}, K.field('Guests', party), K.field('Date', day)), K.field('Time (Cairo time)', slots),
+        h('small', {class: 'muted'}, 'All times are the restaurant clock, Cairo time. Times that have already passed are not offered.'),
         h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)), h('div', {class: 'form-grid'}, K.field('Occasion', occ), K.field('Notes', note)),
         K.btn('Confirm booking', 'primary', function () {
           if (!at) { K.toast('Pick a time first', 'error'); return; }
