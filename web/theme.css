@@ -286,3 +286,9 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .main { padding-bottom: 96px; }
 /* the option line under a basket or order line must sit under the name, not run on from it */
 .bl small, .item small, .bill small { display: block; margin-top: 2px; }
+
+/* A dialog must keep its actions on screen: the head and the action row stay put
+   and only the body scrolls, so Place order can never slide under the demo bar. */
+.modal { display: flex; flex-direction: column; overflow: hidden; }
+.modal .modal-head, .modal .modal-actions { flex: 0 0 auto; }
+.modal .modal-body { min-height: 0; overflow-y: auto; }
