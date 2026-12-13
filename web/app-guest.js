@@ -7,6 +7,26 @@
   function saveBasket(b) { sessionStorage.setItem(BK, JSON.stringify(b)); }
   function lineUnit(l) { return l.price + l.modPrice; }
   function total(b) { return b.reduce(function (s, l) { return s + lineUnit(l) * l.qty; }, 0); }
+  var MIN_ORDER = 8;
+  /* Every part of the bill, named: a promo that changes the total has to show as
+     its own line, not just move the number. */
+  function totalsRows(t) {
+    var rows = [['Subtotal', t.subtotal]];
+    if (t.happy) rows.push(['Happy hour discount', -t.happy]);
+    if (t.promo) rows.push(['Promo discount' + (t.promo_code ? ' (' + t.promo_code + ')' : ''), -t.promo]);
+    if (t.discount) rows.push(['Manager discount', -t.discount]);
+    if (t.loyalty) rows.push(['Points redeemed', -t.loyalty]);
+    if (t.service) rows.push(['Service', t.service]);
+    rows.push(['Tax', t.tax]);
+    var box = h('div', {class: 'totals', style: {marginTop: '12px'}});
+    rows.forEach(function (r) {
+      box.appendChild(h('div', {class: 'row between'}, h('span', {class: 'muted'}, r[0]),
+        h('span', null, (r[1] < 0 ? '-' : '') + EM.money(Math.abs(r[1])))));
+    });
+    box.appendChild(h('div', {class: 'row between', style: {borderTop: '1px solid var(--line)', marginTop: '6px', paddingTop: '6px'}},
+      h('b', null, 'Total'), h('b', null, EM.money(t.total))));
+    return box;
+  }
   EM.GUEST_NAV = [['menu', 'utensils', 'Menu'], ['reserve', 'calendar', 'Book a table'], ['track', 'clock', 'Track my order']];
   function pic(it, size) { return h('div', {class: 'pic', style: {background: 'linear-gradient(135deg,' + it.tone + ',' + (it.tone === '#FFDBCC' ? '#FF9367' : '#252A35') + ' 220%)', minHeight: (size || 84) + 'px'}}, K.icon('utensils', 30)); }
   function tagBadges(it) { return (it.tags || '').split(',').filter(Boolean).map(function (t) { return K.badge(t === 'veg' ? 'Vegetarian' : t === 'spicy' ? 'Spicy' : t, t === 'spicy' ? 'bad' : 'ok'); }); }
@@ -47,7 +67,7 @@
     root.className = 'main full';
     var hero = h('section', {class: 'hero'}, h('div', {class: 'hero-in'},
       h('div', null, h('h1', null, 'Fire-grilled favourites, ready when you are'), h('p', null, 'Order for pick-up in 15 minutes or more, or scan the code on your table and we bring it over.'),
-        h('div', {class: 'chips2'}, h('span', null, 'Open 12:00 to 23:00'), h('span', null, 'Happy hour 16:00 to 18:00, drinks 20% off'), h('span', null, 'Earn points on every order'))),
+        h('div', {class: 'chips2'}, h('span', null, 'Open 12:00 to 23:00'), h('span', null, 'Happy hour 16:00 to 18:00, drinks 20% off'), h('span', null, 'Minimum order 8.00'), h('span', null, 'Earn points on every order'))),
       h('svg', {viewBox: '0 0 360 200', html: '<circle cx="280" cy="100" r="86" fill="#FF4C00"/><circle cx="280" cy="100" r="62" fill="#252A35"/><circle cx="280" cy="100" r="46" fill="#F8F9FC"/><path d="M60 150c60-70 90-70 150-10" stroke="#FF9367" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M40 120c70-90 110-90 170-20" stroke="#1D68B5" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>'})));
     var wrap = h('div', {class: 'gwrap'}, h('div', null, h('div', {class: 'gcats', id: 'gcats'}), list), side);
     root.appendChild(hero); root.appendChild(wrap);
@@ -62,12 +82,18 @@
       });
       if (b.length) {
         side.appendChild(h('div', {class: 'row between'}, h('b', null, 'Subtotal'), h('b', null, EM.money(total(b)))));
-        side.appendChild(h('small', {class: 'muted'}, 'Tax and offers are added at checkout. Minimum order 8.00.'));
-        side.appendChild(K.btn('Checkout', 'primary', checkout, 'bag'));
+        var short = Math.max(0, MIN_ORDER - total(b));
+        side.appendChild(h('small', {class: 'muted'}, short > 0
+          ? 'Add ' + EM.money(short) + ' more to reach the ' + EM.money(MIN_ORDER) + ' minimum order. Tax and offers are added at checkout.'
+          : 'Minimum order ' + EM.money(MIN_ORDER) + ' reached. Tax and offers are added at checkout.'));
+        var go = K.btn('Checkout', 'primary', checkout, 'bag');
+        if (short > 0) { go.disabled = true; go.title = 'Minimum order ' + EM.money(MIN_ORDER); }
+        side.appendChild(go);
       }
     }
     function checkout() {
       var b = basket(); if (!b.length) return;
+      if (total(b) < MIN_ORDER) { K.toast('Minimum order is ' + EM.money(MIN_ORDER), 'error'); return; }
       var name = K.input({placeholder: 'Your name'}), phone = K.input({type: 'tel', placeholder: '01012345678'}), promo = K.input({placeholder: 'Promo code (optional)'});
       var kind = K.select([['pickup', 'Pick-up'], ['qr', 'Eat at my table']], 'pickup'), mins = K.select([[15, 'In 15 minutes'], [30, 'In 30 minutes'], [45, 'In 45 minutes'], [60, 'In 1 hour']], 15);
       var table = K.select(['T1'], 'T1'), method = K.select([['card', 'Card'], ['wallet', 'Wallet']], 'card'), note = K.input({placeholder: 'Order note (optional)'});
@@ -121,7 +147,7 @@
         h('div', {class: 'steps'}, steps.map(function (s, i) { return h('div', {class: i < r.step ? 'on' : ''}, h('i'), s); })),
         r.step === 2 ? h('p', null, 'About ' + r.eta_min + ' minutes left') : r.step === 3 ? h('p', null, 'Your food is ready') : null,
         h('div', {class: 'list'}, r.lines.map(function (l) { return h('div', {class: 'item'}, h('span', {class: 'badge'}, String(l.qty)), h('div', {class: 'grow'}, h('b', null, l.name), l.mods.length ? h('small', null, l.mods.map(function (m) { return m.name; }).join(', ')) : null), EM.statusBadge(l.status === 'void' ? 'void' : l.status)); })),
-        h('div', {class: 'row between', style: {marginTop: '12px'}}, h('span', {class: 'muted'}, 'Total with tax'), h('b', null, EM.money(r.totals.total)))));
+        totalsRows(r.totals)));
       if (r.status === 'paid' && r.step >= 3) {
         if (fb) box.appendChild(h('p', {class: 'muted', style: {marginTop: '12px'}}, 'Thank you for rating us ' + fb.rating + ' of 5.'));
         else {
