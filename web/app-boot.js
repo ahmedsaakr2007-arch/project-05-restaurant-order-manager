@@ -58,16 +58,32 @@
     bar.appendChild(tabs); bar.appendChild(tools);
   }
 
+  /* The basket lives in this browser, so the header count is a subscriber to it:
+     every add, remove and quantity change calls basketChanged(), and the bar reads
+     the same function on load, so the two can never disagree. */
+  function basketCount() {
+    try { return JSON.parse(localStorage.getItem('em_basket') || '[]').reduce(function (s, l) { return s + (l.qty || 0); }, 0); } catch (e) { return 0; }
+  }
+  function basketLabel(n) { return n ? 'Basket, ' + n + (n === 1 ? ' item' : ' items') : 'Basket, empty'; }
+  EM.basketChanged = function () {
+    var n = basketCount(), a = document.getElementById('gbasket');
+    if (!a) return;
+    var long = a.querySelector('.gl'), short = a.querySelector('.gs');
+    if (long) long.textContent = 'Basket' + (n ? ' (' + n + ')' : '');
+    if (short) short.textContent = n ? String(n) : '';
+    a.setAttribute('aria-label', basketLabel(n));
+    a.classList.toggle('has', !!n);
+  };
+
   function gbar(name) {
     var bar = document.getElementById('tbar');
     K.clear(bar); bar.className = 'gbar no-print';
-    var bs = 0;
-    try { bs = JSON.parse(localStorage.getItem('em_basket') || '[]').reduce(function (s, l) { return s + (l.qty || 0); }, 0); } catch (e) { bs = 0; }
+    var bs = basketCount();
     var links = h('nav', {class: 'row grow'});
     var SHORT = {menu: 'Menu', reserve: 'Book', track: 'Track'};
     EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
       K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
-    links.appendChild(h('a', {class: 'glink gbasket' + (bs ? ' has' : ''), href: '#/menu', 'aria-label': bs ? 'Basket, ' + bs + ' items' : 'Basket, empty'},
+    links.appendChild(h('a', {class: 'glink gbasket' + (bs ? ' has' : ''), id: 'gbasket', href: '#/menu', 'aria-label': basketLabel(bs)},
       K.icon('cart', 16), h('span', {class: 'gl'}, 'Basket' + (bs ? ' (' + bs + ')' : '')), h('span', {class: 'gs'}, bs ? String(bs) : '')));
     bar.appendChild(h('a', {class: 'brandmark', href: '#/menu', 'aria-label': 'Ember'}, h('i', null, K.icon('flame', 20)), h('span', {class: 'bt'}, 'Ember')));
     bar.appendChild(links);
