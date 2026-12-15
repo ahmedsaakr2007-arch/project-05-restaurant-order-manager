@@ -191,6 +191,7 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .heat-l { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; font-size: 10px; color: var(--muted); text-align: center; margin-top: 4px; }
 .resrow { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .resrow .at { font-weight: 850; font-size: 17px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .resrow { grid-template-columns: 56px minmax(0, 1fr); row-gap: 8px; align-items: start; } .resrow > .row { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; } .resrow b { overflow-wrap: anywhere; } }
 .bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 80px; gap: 10px; align-items: center; font-size: 13px; padding: 4px 0; }
 .bar-row .track { height: 12px; background: var(--head); border-radius: 99px; overflow: hidden; } .bar-row .track i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .seg { display: inline-flex; background: var(--head); border-radius: 10px; padding: 3px; gap: 2px; }
