@@ -40,8 +40,8 @@ TABLES = [
 ]
 CATS = [("Starters", "#D73C03", "fry", 0), ("Salads", "#2583E3", "cold", 0), ("Grill", "#A12D02", "grill", 0), ("Burgers", "#FF4C00", "grill", 0), ("Pasta", "#BC3503", "fry", 0),
         ("Sides", "#626573", "fry", 0), ("Desserts", "#C42B44", "pastry", 0), ("Soft drinks", "#1D68B5", "bar", 1), ("Coffee and tea", "#393E4B", "bar", 1), ("Mocktails", "#164E88", "bar", 1)]
-SUPPLIERS = [("Nile Fresh Produce", "Hossam Ali", "0100 555 0101", 1), ("Delta Meats and Poultry", "Ibrahim Zaki", "0100 555 0102", 2), ("Blue Coast Seafood", "Mona Said", "0100 555 0103", 1),
-             ("Golden Mill Dry Goods", "Tarek Gad", "0100 555 0104", 3), ("Dairy Farm Co", "Heba Anwar", "0100 555 0105", 1), ("Beverage Hub", "Walid Samy", "0100 555 0106", 2)]
+SUPPLIERS = [("Nile Fresh Produce", "Hossam Ali", "0000 000 0101", 1), ("Delta Meats and Poultry", "Ibrahim Zaki", "0000 000 0102", 2), ("Blue Coast Seafood", "Mona Said", "0000 000 0103", 1),
+             ("Golden Mill Dry Goods", "Tarek Gad", "0000 000 0104", 3), ("Dairy Farm Co", "Heba Anwar", "0000 000 0105", 1), ("Beverage Hub", "Walid Samy", "0000 000 0106", 2)]
 ING = [
     ("Beef mince", "kg", 40, 12, 9, 1), ("Chicken breast", "kg", 40, 12, 5.5, 1), ("Lamb", "kg", 25, 8, 12, 1), ("Ribeye", "kg", 20, 6, 18, 1), ("Sea bass", "kg", 14, 5, 14, 2),
     ("Shrimp", "kg", 12, 4, 16, 2), ("Chickpeas", "kg", 20, 6, 1.8, 3), ("Tahini", "kg", 8, 2, 6, 3), ("Potatoes", "kg", 60, 15, 0.7, 0), ("Tomatoes", "kg", 30, 10, 0.9, 0),
@@ -101,14 +101,14 @@ ITEMS = [
     ("Mocktails", "Blue Lagoon", "Citrus, blue curacao syrup, soda", 6.2, 1.4, 5, 1, "", 160, "#2583E3", [("Lemons", .08), ("Sugar", .03), ("Soda water", .2), ("Ice", .2)], []),
     ("Mocktails", "Hibiscus Cooler", "Karkade, orange, crushed ice", 5.5, 1.1, 4, 1, "veg", 90, "#C42B44", [("Orange juice", .1), ("Sugar", .02), ("Ice", .25)], []),
 ]
-GUESTS = [("Ahmed Mansour", "01012345601", 520, 14, "", "Likes the window table", 1), ("Salma Gamal", "01012345602", 410, 11, "Peanuts", "", 1), ("Hassan Barakat", "01012345603", 180, 5, "", "", 0),
-          ("Nour El-Din", "01012345604", 95, 3, "", "", 0), ("Farida Amin", "01012345605", 260, 8, "Gluten", "Birthday in March", 0), ("Mahmoud Reda", "01012345606", 40, 2, "", "", 0),
-          ("Yasmin Tarek", "01012345607", 330, 9, "", "Prefers the terrace", 0), ("Khaled Ibrahim", "01012345608", 610, 17, "", "Always orders the steak medium rare", 1),
-          ("Heba Shawky", "01012345609", 150, 4, "Shellfish", "", 0), ("Tamer Hosny", "01012345610", 75, 2, "", "", 0), ("Rana Sherif", "01012345611", 220, 6, "", "", 0),
-          ("Omar Fawzy", "01012345612", 480, 12, "", "Business lunches", 1), ("Mona Zaki", "01012345613", 120, 3, "Lactose", "", 0), ("Adel Samir", "01012345614", 60, 2, "", "", 0),
-          ("Laila Hegazy", "01012345615", 300, 8, "", "", 0), ("Sherif Naguib", "01012345616", 35, 1, "", "", 0), ("Dalia Fouad", "01012345617", 190, 5, "", "", 0),
-          ("Amr Diab", "01012345618", 90, 3, "", "", 0), ("Reem Kamel", "01012345619", 250, 7, "Nuts", "", 0), ("Walid Soliman", "01012345620", 140, 4, "", "", 0),
-          ("Nada Ashraf", "01012345621", 20, 1, "", "", 0), ("Basem Youssef", "01012345622", 360, 10, "", "", 0), ("Ola Mahfouz", "01012345623", 110, 3, "", "", 0), ("Fady George", "01012345624", 50, 2, "", "", 0)]
+GUESTS = [("Ahmed Mansour", "00000000100", 520, 14, "", "Likes the window table", 1), ("Salma Gamal", "00000000101", 410, 11, "Peanuts", "", 1), ("Hassan Barakat", "00000000102", 180, 5, "", "", 0),
+          ("Nour El-Din", "00000000103", 95, 3, "", "", 0), ("Farida Amin", "00000000104", 260, 8, "Gluten", "Birthday in March", 0), ("Mahmoud Reda", "00000000105", 40, 2, "", "", 0),
+          ("Yasmin Tarek", "00000000106", 330, 9, "", "Prefers the terrace", 0), ("Khaled Ibrahim", "00000000107", 610, 17, "", "Always orders the steak medium rare", 1),
+          ("Heba Shawky", "00000000108", 150, 4, "Shellfish", "", 0), ("Tamer Hosny", "00000000109", 75, 2, "", "", 0), ("Rana Sherif", "00000000110", 220, 6, "", "", 0),
+          ("Omar Fawzy", "00000000111", 480, 12, "", "Business lunches", 1), ("Mona Zaki", "00000000112", 120, 3, "Lactose", "", 0), ("Adel Samir", "00000000113", 60, 2, "", "", 0),
+          ("Laila Hegazy", "00000000114", 300, 8, "", "", 0), ("Sherif Naguib", "00000000115", 35, 1, "", "", 0), ("Dalia Fouad", "00000000116", 190, 5, "", "", 0),
+          ("Amr Diab", "00000000117", 90, 3, "", "", 0), ("Reem Kamel", "00000000118", 250, 7, "Nuts", "", 0), ("Walid Soliman", "00000000119", 140, 4, "", "", 0),
+          ("Nada Ashraf", "00000000120", 20, 1, "", "", 0), ("Basem Youssef", "00000000121", 360, 10, "", "", 0), ("Ola Mahfouz", "00000000122", 110, 3, "", "", 0), ("Fady George", "00000000123", 50, 2, "", "", 0)]
 PROMOS = [("WELCOME10", "Welcome offer", 10, 0, 0), ("FAMILY15", "Family table", 15, 40, 0), ("DRINKS20", "Drinks on us", 20, 0, 1), ("LUNCH10", "Business lunch", 10, 15, 0)]
 COMMENTS = ["Great food and quick service", "The steak was perfect", "Loved the terrace", "A bit slow on a busy night", "Best falafel in town", "Friendly staff", "Burger was excellent", "Dessert was the highlight", "Lovely atmosphere", "Will come again"]
 
@@ -441,7 +441,7 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
 
     def book(day: str, at: str, name: str, party: int, status: str = "booked", table: str | None = None, occ: str = "", note: str = "", src: str = "phone") -> None:
         tid = db.row("SELECT id FROM tables WHERE label = ?", (table,)) if table else None
-        ph = f"0101234{rng.randint(1000, 9999)}"
+        ph = f"0000000{rng.randint(1000, 9999)}"
         cust = rng.choice(sim.guests) if rng.random() < 0.4 else None
         db.insert("reservations", {"customer_id": cust, "guest_name": name, "phone": ph, "party": party, "day": day, "at": at, "table_id": tid["id"] if tid else None, "status": status,
                                    "occasion": occ, "note": note, "source": src, "created_at": (real_now - timedelta(days=rng.randint(1, 6))).strftime("%Y-%m-%d %H:%M:%S")})
@@ -458,7 +458,7 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
             hh = rng.choice(["12:30", "13:30", "19:00", "19:30", "20:00", "20:30", "21:00"])
             party = rng.choice([2, 2, 3, 4, 4, 5, 6, 8, 10])
             try:
-                hub.create_reservation(rng.choice(GUESTS)[0], f"0102{rng.randint(1000000, 9999999)}", party, day, hh, rng.choice(["", "", "Birthday", "Business", "Anniversary"]), "", rng.choice(["web", "phone"]))
+                hub.create_reservation(rng.choice(GUESTS)[0], f"0000000{rng.randint(1000, 9999)}", party, day, hh, rng.choice(["", "", "Birthday", "Business", "Anniversary"]), "", rng.choice(["web", "phone"]))
             except ValidationError:
                 pass
     db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('anchor_date', ?)", (today,))
