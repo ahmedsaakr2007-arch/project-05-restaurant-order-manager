@@ -1,5 +1,13 @@
 # Ember - Restaurant Order Manager
 
+## Hosted demo
+Live at https://ember-psi-six.vercel.app/ - no install.
+The hosted demo seeds its database per instance, so it shows the screens with made-up
+data and keeps your own choices in your browser.
+Placing an order stops before payment.
+Running it locally gives the desktop window and a real SQLite file in the project folder.
+Every dish, table and price in the demo is invented.
+
 Python app for restaurants: floor plan, quick orders, kitchen display, checks, table bookings, stock and sales reports.
 
 ## Run
