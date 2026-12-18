@@ -217,6 +217,7 @@
       h('div', {class: 'card stack'}, h('div', {class: 'form-grid'}, K.field('Guests', party), K.field('Date', day)), K.field('Time (Cairo time)', slots),
         h('small', {class: 'muted'}, 'All times are the restaurant clock, Cairo time. Times that have already passed are not offered.'),
         h('div', {class: 'form-grid'}, K.field('Name', name), K.field('Phone', phone)), h('div', {class: 'form-grid'}, K.field('Occasion', occ), K.field('Notes', note)),
+        h('small', {class: 'muted'}, 'This booking is not real: no table will be held.'),
         K.btn('Confirm booking', 'primary', function () {
           if (!at) { K.toast('Pick a time first', 'error'); return; }
           A('guest/reserve', {name: name.value, phone: phone.value, party: +party.value, day: day.value, at: at, occasion: occ.value, note: note.value}).then(function (r) {
