@@ -68,7 +68,7 @@ class FloorMixin(OrdersMixin):
         t = self.db.row("SELECT * FROM tables WHERE id = ?", (table_id,))
         if t is None:
             raise ValidationError("Table not found")
-        if dirty and self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
+        if dirty and self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served') -- global", (table_id,)):
             raise ValidationError("A guest is still at this table")
         self.db.update("tables", table_id, {"cleaning": 1 if dirty else 0})
         return {"id": table_id, "cleaning": dirty}
@@ -82,7 +82,7 @@ class FloorMixin(OrdersMixin):
             raise ValidationError("Table not found")
         if t["cleaning"]:
             raise ValidationError("This table is being cleaned")
-        if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
+        if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served') -- global", (table_id,)):
             raise ValidationError("This table already has an open check")
         if o["guests"] > t["seats"] + 2:
             raise ValidationError("Too many guests for this table")
@@ -105,7 +105,7 @@ class FloorMixin(OrdersMixin):
 
     def _table_free(self, table_id: int, day: str, at: str, skip: int | None = None) -> bool:
         start = hm_minutes(at)
-        for r in self.db.rows("SELECT id, at FROM reservations WHERE table_id = ? AND day = ? AND status IN ('booked','seated')", (table_id, day)):
+        for r in self.db.rows("SELECT id, at FROM reservations WHERE table_id = ? AND day = ? AND status IN ('booked','seated') -- global", (table_id, day)):
             if r["id"] != skip and abs(hm_minutes(r["at"]) - start) < RES_LEN:
                 return False
         return True
