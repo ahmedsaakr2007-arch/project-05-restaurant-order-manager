@@ -31,7 +31,7 @@ class OrdersMixin(Core):
         sh = self.db.row("SELECT * FROM shifts WHERE staff_id = ? AND clock_out IS NULL", (staff_id,))
         if sh is None:
             raise ValidationError("No open shift to close")
-        busy = self.db.value("SELECT COUNT(*) FROM orders WHERE status IN ('open','sent','served') AND server_id = ? AND kind = 'dine_in'", (staff_id,))
+        busy = self.db.value("SELECT COUNT(*) FROM orders WHERE status IN ('open','sent','served') AND server_id = ? AND kind = 'dine_in' -- global", (staff_id,))
         if busy:
             raise ValidationError("Hand over your open checks before clocking out")
         self.db.update("shifts", sh["id"], {"clock_out": self.now_s()})
@@ -88,7 +88,7 @@ class OrdersMixin(Core):
                 raise ValidationError("Pick a table for a dine-in check")
             if t["cleaning"]:
                 raise ValidationError("This table is being cleaned")
-            if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served')", (table_id,)):
+            if self.db.row("SELECT id FROM orders WHERE table_id = ? AND status IN ('open','sent','served') -- global", (table_id,)):
                 raise ValidationError("This table already has an open check")
             if guests > t["seats"] + 2:
                 raise ValidationError("Too many guests for this table")

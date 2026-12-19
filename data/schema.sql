@@ -110,13 +110,14 @@ CREATE TABLE modifiers (
 CREATE TABLE customers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  phone TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL,
   email TEXT NOT NULL DEFAULT '',
   points INTEGER NOT NULL DEFAULT 0,
   visits INTEGER NOT NULL DEFAULT 0,
   allergies TEXT NOT NULL DEFAULT '',
   notes TEXT NOT NULL DEFAULT '',
-  vip INTEGER NOT NULL DEFAULT 0
+  vip INTEGER NOT NULL DEFAULT 0,
+  owner TEXT NOT NULL DEFAULT ''   -- '' = the demo's own data, else a visitor id
 );
 
 CREATE TABLE promotions (
@@ -143,7 +144,8 @@ CREATE TABLE reservations (
   occasion TEXT NOT NULL DEFAULT '',
   note TEXT NOT NULL DEFAULT '',
   source TEXT NOT NULL DEFAULT 'phone',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  owner TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE orders (
@@ -165,7 +167,8 @@ CREATE TABLE orders (
   redeemed_points INTEGER NOT NULL DEFAULT 0,
   pickup_at TEXT,
   note TEXT NOT NULL DEFAULT '',
-  source TEXT NOT NULL DEFAULT 'pos'
+  source TEXT NOT NULL DEFAULT 'pos',
+  owner TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE order_items (
@@ -294,3 +297,7 @@ CREATE INDEX idx_orders_status ON orders(status, opened_at);
 CREATE INDEX idx_pay_order ON payments(order_id);
 CREATE INDEX idx_res_day ON reservations(day, at);
 CREATE INDEX idx_moves_ing ON stock_moves(ingredient_id, at);
+
+-- One customer record per phone per visitor: two visitors may type the same
+-- number without colliding.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_customers_phone_owner ON customers(phone, owner);
