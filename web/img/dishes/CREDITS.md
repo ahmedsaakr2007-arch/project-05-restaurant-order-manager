@@ -1,0 +1,54 @@
+# Dish photographs — sources and licences
+
+Every photograph on the Ember menu is a free Pixabay photo, downloaded into this folder and served from the repo (never hotlinked). Licence for all of them: the **Pixabay Content License** (free for commercial use, no attribution required; credited here anyway).
+
+| File | Dish | Pixabay page | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `caffe-latte.jpg` | Caffe Latte | https://pixabay.com/photos/coffee-6200816/ | nilerubinacoffee | Pixabay Content License |
+| `calamari-fritti.jpg` | Calamari Fritti | https://pixabay.com/photos/squid-3682283/ | axelslash7 | Pixabay Content License |
+| `cappuccino.jpg` | Cappuccino | https://pixabay.com/photos/coffee-2151200/ | Daria-Yakovleva | Pixabay Content License |
+| `chicken-caesar.jpg` | Chicken Caesar | https://pixabay.com/photos/salad-2629262/ | ExplorerBob | Pixabay Content License |
+| `chicken-pesto-pasta.jpg` | Chicken Pesto Pasta | https://pixabay.com/photos/pasta-1854245/ | Pexels | Pixabay Content License |
+| `cola.jpg` | Cola | https://pixabay.com/photos/cola-1774702/ | Bru-nO | Pixabay Content License |
+| `crispy-chicken-burger.jpg` | Crispy Chicken Burger | https://pixabay.com/photos/chicken-burger-5270139/ | nemanjan82 | Pixabay Content License |
+| `crispy-chicken-wings.jpg` | Crispy Chicken Wings | https://pixabay.com/photos/wings-2709068/ | mrpizzamandc | Pixabay Content License |
+| `crispy-falafel.jpg` | Crispy Falafel | https://pixabay.com/photos/falafel-4544137/ | mirsa | Pixabay Content License |
+| `ember-classic-burger.jpg` | Ember Classic Burger | https://pixabay.com/photos/hamburger-494706/ | niekverlaan | Pixabay Content License |
+| `espresso.jpg` | Espresso | https://pixabay.com/photos/coffee-3759024/ | poedynchuk | Pixabay Content License |
+| `falafel-burger.jpg` | Falafel Burger | https://pixabay.com/photos/vegan-1500485/ | markusspiske | Pixabay Content License |
+| `fattoush.jpg` | Fattoush | https://pixabay.com/photos/starter-1872862/ | smart_mohsin12 | Pixabay Content License |
+| `fettuccine-alfredo.jpg` | Fettuccine Alfredo | https://pixabay.com/photos/alfredo-8305773/ | CrafterChef | Pixabay Content License |
+| `fresh-orange-juice.jpg` | Fresh Orange Juice | https://pixabay.com/photos/orange-juice-7486518/ | ignartonosbg | Pixabay Content License |
+| `garlic-bread.jpg` | Garlic Bread | https://pixabay.com/photos/baguette-1378049/ | Couleur | Pixabay Content License |
+| `garlic-shrimp.jpg` | Garlic Shrimp | https://pixabay.com/photos/shrimp-3940279/ | cldan8500 | Pixabay Content License |
+| `greek-salad.jpg` | Greek Salad | https://pixabay.com/photos/salad-5904093/ | galyafanaseva | Pixabay Content License |
+| `grilled-sea-bass.jpg` | Grilled Sea Bass | https://pixabay.com/photos/sea-bass-5248165/ | omisido | Pixabay Content License |
+| `hibiscus-cooler.jpg` | Hibiscus Cooler | https://pixabay.com/photos/cup-of-tea-5074351/ | MockupGraphics | Pixabay Content License |
+| `hummus-and-warm-pita.jpg` | Hummus and Warm Pita | https://pixabay.com/photos/hummus-4194192/ | danad94d | Pixabay Content License |
+| `kofta-skewers.jpg` | Kofta Skewers | https://pixabay.com/photos/meatballs-5066263/ | Huss1907 | Pixabay Content License |
+| `lamb-chops.jpg` | Lamb Chops | https://pixabay.com/photos/lamb-1095653/ | Andy333 | Pixabay Content License |
+| `lemonade-with-mint.jpg` | Lemonade with Mint | https://pixabay.com/photos/lemonade-3571083/ | JillWellington | Pixabay Content License |
+| `mint-tea.jpg` | Mint Tea | https://pixabay.com/photos/herbal-tea-1410565/ | congerdesign | Pixabay Content License |
+| `mixed-grill-platter.jpg` | Mixed Grill Platter | https://pixabay.com/photos/chicken-762805/ | webar4i | Pixabay Content License |
+| `molten-chocolate-cake.jpg` | Molten Chocolate Cake | https://pixabay.com/photos/cake-5128886/ | romanakr | Pixabay Content License |
+| `om-ali.jpg` | Om Ali | https://pixabay.com/photos/bread-pudding-683918/ | genniebee512 | Pixabay Content License |
+| `penne-arrabbiata.jpg` | Penne Arrabbiata | https://pixabay.com/photos/penne-569072/ | JESHOOTS-com | Pixabay Content License |
+| `ribeye-steak.jpg` | Ribeye Steak | https://pixabay.com/photos/steak-4342500/ | ReinhardThrainer | Pixabay Content License |
+| `rice-pilaf.jpg` | Rice Pilaf | https://pixabay.com/photos/biryani-1141444/ | sebpowen | Pixabay Content License |
+| `seafood-linguine.jpg` | Seafood Linguine | https://pixabay.com/photos/pasta-7556660/ | Hansuan_Fabregas | Pixabay Content License |
+| `shish-tawook.jpg` | Shish Tawook | https://pixabay.com/photos/shish-kebab-417994/ | moerschy | Pixabay Content License |
+| `skin-on-fries.jpg` | Skin-on Fries | https://pixabay.com/photos/bowl-1842294/ | Pexels | Pixabay Content License |
+| `smoky-bbq-burger.jpg` | Smoky BBQ Burger | https://pixabay.com/photos/burgers-1839090/ | Pexels | Pixabay Content License |
+| `strawberry-cheesecake.jpg` | Strawberry Cheesecake | https://pixabay.com/photos/cake-1971556/ | Daria-Yakovleva | Pixabay Content License |
+| `strawberry-mojito.jpg` | Strawberry Mojito | https://pixabay.com/photos/mojito-5236694/ | blandinejoannic | Pixabay Content License |
+| `turkish-coffee.jpg` | Turkish Coffee | https://pixabay.com/photos/turkish-coffee-5346050/ | WizardofNoz | Pixabay Content License |
+
+## Dishes with no photograph
+
+These have no honest photograph that could be credited to an exact page, so their card shows the dish name in the site's own type on the warm accent ground, the same size as the photographs:
+
+- Baba Ghanoush
+- Cheese Sambousek
+- Basbousa and Ice Cream
+- Blue Lagoon
+- Sparkling Water
