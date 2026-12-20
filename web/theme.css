@@ -306,3 +306,16 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .badge { font-size: 14px; padding: 3px 9px; }
 .gs { font-size: 14px; }
 @media (max-width: 767px) { .gbar .brandmark, #gbasket { min-height: 44px; min-width: 44px; } }
+
+/* On the narrowest phones the four nav labels fit only without their icons,
+   so the words stay whole instead of the last one clipping at the edge. */
+@media (max-width: 380px) {
+  .gbar { gap: 6px; padding: 8px 8px; }
+  .gbar .glink:not(#gbasket) svg { display: none; }
+  .gbar .glink { padding: 8px 3px; }
+  .gbar nav.row { gap: 4px; margin-inline-start: 2px; overflow-x: visible; }
+}
+
+/* The category strip scrolls sideways; fading its edge reads as more to come
+   instead of a pill sliced in half. */
+.gcats { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent 100%); }
