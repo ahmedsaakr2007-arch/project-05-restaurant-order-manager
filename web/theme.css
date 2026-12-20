@@ -296,3 +296,13 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 
 /* One quiet line where the person acts, in place of a banner over the page. */
 .demo-note { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; }
+/* House pass: every control at least 44px, and no text under 14px. */
+.glink { min-height: 44px; }
+.gbar .brandmark, .tbar .brandmark { min-height: 44px; }
+.icon-btn { min-width: 44px; min-height: 44px; }
+.gcats button { min-height: 44px; padding-block: 10px; }
+.hero .chips2 span { font-size: 14px; }
+.gcard p { font-size: 14px; }
+.badge { font-size: 14px; padding: 3px 9px; }
+.gs { font-size: 14px; }
+@media (max-width: 767px) { .gbar .brandmark, #gbasket { min-height: 44px; min-width: 44px; } }
