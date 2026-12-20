@@ -9,3 +9,4 @@ The photographs are stock photographs of a restaurant, not pictures of this rest
 
 - `north-end.jpg` - Dining room with wine shelves and candles (guest menu band) - Pixabay photo 1701509 - https://pixabay.com/photos/boston-north-end-strega-1701509/
 - `ribeye-grill.jpg` - Steak on a grill over open flame (staff sign-in) - Pixabay photo 5098185 - https://pixabay.com/photos/roast-meat-grill-ribeye-steak-5098185/
+- `hero-grill.jpg` - Two steaks on a grill over open flame (guest menu hero) - Pixabay photo 8303237 - https://pixabay.com/photos/steak-bbq-8303237/

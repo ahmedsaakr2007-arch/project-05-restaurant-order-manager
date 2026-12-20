@@ -83,11 +83,15 @@
     var SHORT = {menu: 'Menu', reserve: 'Book', track: 'Track'};
     EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
       K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
-    links.appendChild(h('a', {class: 'glink gbasket' + (bs ? ' has' : ''), id: 'gbasket', href: '#/menu', 'aria-label': basketLabel(bs)},
+    links.appendChild(h('button', {type: 'button', class: 'glink gbasket' + (bs ? ' has' : ''), id: 'gbasket', 'aria-label': basketLabel(bs),
+      onclick: function () { if (EM.openBasket) EM.openBasket(); else EM.go('menu'); }},
       K.icon('cart', 16), h('span', {class: 'gl'}, 'Basket' + (bs ? ' (' + bs + ')' : '')), h('span', {class: 'gs'}, bs ? String(bs) : '')));
     bar.appendChild(h('a', {class: 'brandmark', href: '#/menu', 'aria-label': 'Ember'}, h('i', null, K.icon('flame', 20)), h('span', {class: 'bt'}, 'Ember')));
     bar.appendChild(links);
-    var panel = h('div', {class: 'gmore-panel', hidden: true}, K.langPicker(), K.themeButton(),
+    var panelNav = h('div', {class: 'gmore-nav'});
+    EM.GUEST_NAV.forEach(function (x) { panelNav.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
+      K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
+    var panel = h('div', {class: 'gmore-panel', hidden: true}, panelNav, K.langPicker(), K.themeButton(),
       h('button', {class: 'btn ghost sm', type: 'button', onclick: signOut}, K.icon('lock', 14), 'Staff sign in'));
     var more = h('button', {class: 'icon-btn gmore-btn', type: 'button', 'aria-label': 'More options', 'aria-expanded': 'false',
       onclick: function () { var open = panel.hidden; panel.hidden = !open; more.setAttribute('aria-expanded', open ? 'true' : 'false'); }}, K.icon('menu', 18));

@@ -43,12 +43,21 @@ Every photograph on the Ember menu is a free Pixabay photo, downloaded into this
 | `strawberry-mojito.jpg` | Strawberry Mojito | https://pixabay.com/photos/mojito-5236694/ | blandinejoannic | Pixabay Content License |
 | `turkish-coffee.jpg` | Turkish Coffee | https://pixabay.com/photos/turkish-coffee-5346050/ | WizardofNoz | Pixabay Content License |
 
-## Dishes with no photograph
+## Second pass: the five dishes that had no photograph
 
-These have no honest photograph that could be credited to an exact page, so their card shows the dish name in the site's own type on the warm accent ground, the same size as the photographs:
+Every dish on the menu now carries a real photograph. These five were found in a wider search, each credited to the exact page it came from:
 
-- Baba Ghanoush
-- Cheese Sambousek
-- Basbousa and Ice Cream
-- Blue Lagoon
-- Sparkling Water
+| File | Dish | Page | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `baba-ghanoush.jpg` | Baba Ghanoush | https://pixabay.com/photos/baba-ganoush-1271630/ | marekonline | Pixabay Content License |
+| `blue-lagoon.jpg` | Blue Lagoon | https://pixabay.com/photos/lemonade-978647/ | TapisRouge | Pixabay Content License |
+| `sparkling-water.jpg` | Sparkling Water | https://pixabay.com/photos/water-glass-3971098/ | fluffy_marry | Pixabay Content License |
+
+Two dishes had nothing honest on Pixabay, so they come from Wikimedia Commons under CC BY-SA, which requires the attribution below wherever the photographs are shown:
+
+- `basbousa-and-ice-cream.jpg` - Basbousa and Ice Cream - "Basboussa - harisa - بسبوسة photo2" by Sami Mlouhi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Basboussa_-_harisa_-_%D8%A8%D8%B3%D8%A8%D9%88%D8%B3%D8%A9_photo2.jpg , licence https://creativecommons.org/licenses/by-sa/4.0/
+- `cheese-sambousek.jpg` - Cheese Sambousek - "Sambousek (4009290205)" by Charles Haynes, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Sambousek_(4009290205).jpg , licence https://creativecommons.org/licenses/by-sa/2.0/
+
+Note on honesty: the Blue Lagoon picture is a blue lemonade-style mocktail, not a glass of this restaurant's drink; the Basbousa picture shows the semolina cake without the ice cream scoop. The sambousek picture shows the pastry pocket but the cheese filling is not visible. Each was checked by eye before use.
+
+If a dish ever loses its photograph, its card falls back to the dish name set in the site's own type on the warm accent ground, the same size as the photographs.
