@@ -31,7 +31,21 @@
     return box;
   }
   EM.GUEST_NAV = [['menu', 'utensils', 'Menu'], ['reserve', 'calendar', 'Book a table'], ['track', 'clock', 'Track my order']];
-  function pic(it, size) { return h('div', {class: 'pic', style: {background: 'linear-gradient(135deg,' + it.tone + ',' + (it.tone === '#FFDBCC' ? '#FF9367' : '#252A35') + ' 220%)', minHeight: (size || 84) + 'px'}}, K.icon('utensils', 30)); }
+  // كل طبق ليه صورة حقيقية في img/dishes، ولو مفيش صورة حقيقية للطبق
+  // الكارت بيبقى اسم الطبق بخط الموقع على أرضية دافية، مش مربع رمادي ولا أيقونة.
+  function dishSlug(name) { return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function pic(it, size) {
+    var hgt = size || 96;
+    var box = h('div', {class: 'pic', style: {minHeight: hgt + 'px'}});
+    var img = h('img', {class: 'pic-img', src: 'img/dishes/' + dishSlug(it.name) + '.jpg', alt: '',
+      width: String(hgt), height: String(hgt), loading: 'lazy', decoding: 'async'});
+    img.addEventListener('error', function () {
+      img.remove();
+      box.appendChild(h('span', {class: 'pic-type'}, it.name));
+    });
+    box.appendChild(img);
+    return box;
+  }
   function tagBadges(it) { return (it.tags || '').split(',').filter(Boolean).map(function (t) { return K.badge(t === 'veg' ? 'Vegetarian' : t === 'spicy' ? 'Spicy' : t, t === 'spicy' ? 'bad' : 'ok'); }); }
 
   function openItem(it, done) {
