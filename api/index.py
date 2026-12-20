@@ -215,6 +215,27 @@ def _original_path(environ):
     return path
 
 
+def _diag():
+    """What database this process is actually using. Temporary, for the demo host."""
+    target = os.environ.get("APP_DB") or "/tmp/app.db"
+    out = {"app_db": target, "exists": os.path.exists(target), "seed_db": SEED_DB,
+           "seed_exists": os.path.exists(SEED_DB), "data_version": DATA_VERSION,
+           "deploy": _DEPLOY, "seed_current": _seed_is_current() if os.path.exists(SEED_DB) else None}
+    for label, path in (("target", target), ("seed", SEED_DB)):
+        try:
+            con = sqlite3.connect(path)
+            try:
+                row = con.execute("SELECT value FROM meta WHERE key = 'data_version'").fetchone()
+                price = con.execute("SELECT price FROM items ORDER BY id LIMIT 1").fetchone()
+            finally:
+                con.close()
+            out[label + "_version"] = row[0] if row else None
+            out[label + "_item1_price"] = price[0] if price else None
+        except Exception as exc:
+            out[label + "_error"] = str(exc)[:120]
+    return out
+
+
 def application(environ, start_response):
     path = _original_path(environ)
     method = (environ.get("REQUEST_METHOD") or "GET").upper()
@@ -232,6 +253,8 @@ def application(environ, start_response):
         tenancy.set_visitor(visitor)
     except Exception:
         pass
+    if path == "/api/_diag":
+        return _json_out(start_response, "200 OK", _diag())
     routes = _get_routes()
     if path.startswith("/api/"):
         handler = routes.get(path)
