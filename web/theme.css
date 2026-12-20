@@ -651,3 +651,104 @@ body.ovl-on { overflow: hidden; }
 @media (max-width: 760px) {
   .gpv-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 }
+
+/* ------------------------------------------------------------------ flow
+   The menu is one continuous column: a full-bleed photograph with the type
+   set inside it, a toolbar that overlaps its lower edge, and sections whose
+   photographs the dishes ride up over. No card borders, no section rules. */
+.gmenu .gcols { display: block; max-width: none; padding: 0 0 96px; }
+.gmenu .gpanel { display: none; }
+
+.gflow-hero { position: relative; display: block; min-height: min(88svh, 760px); overflow: hidden; background: #0d0b0a; }
+.gflow-hero .ghero-photo { position: absolute; inset: -8% 0; min-height: 0; background: #0d0b0a url("img/restaurant/hero-grill.jpg") center 55% / cover no-repeat; transform: scale(1.08); transform-origin: 50% 55%; will-change: transform; }
+.gflow-hero .ghero-photo::after { background: linear-gradient(180deg, rgba(10, 8, 7, .78) 0%, rgba(10, 8, 7, .18) 32%, rgba(10, 8, 7, .58) 72%, #fff 99%); }
+.gflow-hero .ghero-in { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; min-height: min(88svh, 760px); padding: 120px 24px 132px; display: flex; flex-direction: column; justify-content: flex-end; }
+.gflow-hero h1 { font-size: clamp(40px, 6.2vw, 88px); line-height: .96; letter-spacing: -.045em; max-width: 16ch; }
+.gflow-hero .ghero-lede { font-size: 17px; max-width: 42ch; }
+.gflow-hero .ghero-facts { margin-top: 30px; }
+
+.gmenu .gtools { position: sticky; top: 0; z-index: 45; width: calc(100% - 32px); max-width: 1200px; margin: -64px auto 0; padding: 10px 12px 6px; background: var(--card); border: 0; border-radius: 20px; box-shadow: 0 24px 60px rgba(15, 18, 28, .14); }
+.gmenu .gtools-row { padding: 4px 2px; }
+.gmenu .gchips { padding: 2px 2px 6px; }
+
+.gflow-sec { position: relative; margin: 0 0 24px; }
+.gsec-band { position: relative; height: clamp(240px, 36vw, 400px); overflow: hidden; }
+.gsec-band-img { position: absolute; inset: -6% 0; background-position: center; background-size: cover; background-repeat: no-repeat; transform: scale(1.06); will-change: transform; }
+.gsec-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 7, .34) 0%, rgba(10, 8, 7, .02) 38%, rgba(255, 255, 255, .86) 92%, #fff 100%); }
+.gsec-band-in { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 24px 28px; }
+.gsec-band h3 { margin: 0; color: #fff; font-size: clamp(36px, 5.6vw, 78px); line-height: .92; letter-spacing: -.05em; text-shadow: 0 4px 40px rgba(0, 0, 0, .5); }
+.gsec-band .gsec-n { color: rgba(255, 255, 255, .78); font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding-bottom: 8px; }
+.gsec-h { display: none; }
+
+.ggrid { position: relative; z-index: 3; max-width: 1200px; margin: -58px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
+
+.gc { position: relative; display: block; padding: 0; border: 0; background: none; border-radius: 0; box-shadow: none; }
+.gc .gc-open { position: relative; display: block; text-align: start; background: none; border: 0; padding: 0; color: var(--ink); }
+.gc .gc-pic { border-radius: 18px; aspect-ratio: 4 / 3; }
+.gc .gc-pic img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.gc:hover .gc-pic img { transform: scale(1.055); }
+.gc-txt { padding: 14px 2px 0; }
+.gc-txt h4 { margin: 0 0 5px; font-size: 18.5px; letter-spacing: -.015em; }
+.gc-txt p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.gc-foot { margin-top: 10px; }
+.gc-price { font-size: 17px; }
+.gc-add { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 6px 18px rgba(15, 18, 28, .18); backdrop-filter: blur(6px); }
+.gc-add:hover { background: var(--accent); color: #fff; }
+.gc-sold { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 99px; background: rgba(12, 10, 9, .7); color: #fff; font-size: 11.5px; font-weight: 800; }
+
+.gc-feature { grid-column: span 2; }
+.gc-feature .gc-pic { aspect-ratio: 21 / 10; }
+.gc-feature .gc-pic::after { content: ""; position: absolute; inset: 0; border-radius: 18px; background: linear-gradient(180deg, rgba(10, 8, 7, 0) 34%, rgba(10, 8, 7, .74) 100%); }
+.gc-feature .gc-txt { position: absolute; left: 26px; right: 26px; bottom: 22px; padding: 0; color: #fff; }
+.gc-feature .gc-txt h4 { color: #fff; font-size: clamp(24px, 2.6vw, 34px); }
+.gc-feature .gc-txt p, .gc-feature .gc-meta .gmeta, .gc-feature .gtag { color: rgba(255, 255, 255, .84); }
+.gc-feature .gc-price { color: #fff; }
+.gc-feature .gc-add { top: 14px; right: 14px; }
+
+.gflow-rise { opacity: 0; transform: translateY(30px); transition: opacity .85s cubic-bezier(.2, .7, .2, 1), transform .85s cubic-bezier(.2, .7, .2, 1); }
+.gflow-rise.in { opacity: 1; transform: none; }
+.gflow-lines .gw { display: inline-block; opacity: 0; transform: translateY(.85em); transition: opacity .75s cubic-bezier(.2, .7, .2, 1), transform .75s cubic-bezier(.2, .7, .2, 1); }
+.gflow-lines.in .gw { opacity: 1; transform: none; }
+
+@media (max-width: 1020px) {
+  .ggrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gc-feature { grid-column: span 2; }
+}
+
+@media (max-width: 760px) {
+  .gflow-hero, .gflow-hero .ghero-in { min-height: min(82svh, 620px); }
+  .gflow-hero .ghero-in { padding: 90px 18px 96px; }
+  .gflow-hero h1 { font-size: clamp(30px, 8.6vw, 40px); }
+  .gmenu .gtools { width: calc(100% - 20px); margin-top: -48px; border-radius: 16px; }
+  .gsec-band { height: 190px; }
+  .gsec-band-in { padding: 0 18px 20px; }
+  .gsec-band h3 { font-size: clamp(30px, 9vw, 42px); }
+  .ggrid { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: -44px; padding: 0 18px; }
+  .gc-feature { grid-column: span 1; }
+  .gc-feature .gc-pic { aspect-ratio: 4 / 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gflow-rise, .gflow-lines .gw { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .gsec-band-img, .gflow-hero .ghero-photo { transform: none !important; }
+}
+
+/* Second pass on the flow: the section name has to sit above the dishes that
+   ride up over the photograph, and the photographs keep more of their own
+   colour before they fade into the page. */
+.gsec-band::after { background: linear-gradient(180deg, rgba(10, 8, 7, .42) 0%, rgba(10, 8, 7, .04) 28%, rgba(10, 8, 7, .12) 60%, rgba(255, 255, 255, .92) 95%, #fff 100%); }
+.gsec-band-in { padding-bottom: 108px; }
+.gsec-band h3 { text-shadow: 0 8px 46px rgba(0, 0, 0, .62); }
+.ggrid { margin-top: -52px; }
+.gflow-hero .ghero-photo::after { background: linear-gradient(180deg, rgba(10, 8, 7, .72) 0%, rgba(10, 8, 7, .1) 28%, rgba(10, 8, 7, .48) 62%, rgba(10, 8, 7, .88) 94%, #fff 100%); }
+.gflow-hero .ghero-lede { color: rgba(255, 255, 255, .92); }
+.gflow-hero .ghero-facts b { font-size: 16px; }
+.gflow-hero .ghero-facts span { color: rgba(255, 255, 255, .72); }
+@media (max-width: 760px) {
+  .gsec-band-in { padding-bottom: 78px; }
+  .ggrid { margin-top: -36px; }
+  .gsec-band h3 { font-size: clamp(30px, 9.4vw, 44px); }
+}
+
+/* Keep the hero copy readable where the photograph is brightest. */
+.gflow-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(78% 62% at 0% 62%, rgba(10, 8, 7, .62), rgba(10, 8, 7, 0) 72%); }

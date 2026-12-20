@@ -351,6 +351,58 @@
     refreshQuote();
   }
 
+
+  /* Motion: elements rise as they arrive, headings come in word by word, and the
+     photographs drift a little against the scroll. All of it off for anyone who
+     asked their system for reduced motion. */
+  var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function splitWords(el) {
+    var text = (el.textContent || '').trim();
+    if (!text || REDUCE) return;
+    el.textContent = '';
+    text.split(/\s+/).forEach(function (w, i) {
+      var span = h('span', {class: 'gw'}, w);
+      span.style.transitionDelay = Math.min(i * 55, 440) + 'ms';
+      el.appendChild(span);
+      el.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function wireMotion(root) {
+    if (REDUCE) { root.classList.add('no-motion'); return; }
+    Array.prototype.forEach.call(root.querySelectorAll('.gflow-lines'), splitWords);
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, {rootMargin: '0px 0px -10% 0px', threshold: 0.08});
+    Array.prototype.forEach.call(root.querySelectorAll('.gflow-rise, .gflow-lines'), function (el, i) {
+      if (el.classList.contains('gflow-rise')) el.style.transitionDelay = (i % 3) * 70 + 'ms';
+      io.observe(el);
+    });
+    var drift = root.querySelectorAll('[data-drift]'), ticking = false;
+    function frame() {
+      ticking = false;
+      var vh = window.innerHeight || 800;
+      Array.prototype.forEach.call(drift, function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -240 || r.top > vh + 240) return;
+        var p = (r.top + r.height / 2 - vh / 2) / vh;
+        var hero = el.getAttribute('data-drift') === 'hero';
+        var shift = hero ? 0 : (p * -34).toFixed(1);
+        var scale = hero ? (1.08 + p * 0.05).toFixed(3) : (1.06 + Math.abs(p) * 0.02).toFixed(3);
+        el.style.transform = 'translate3d(0,' + shift + 'px,0) scale(' + scale + ')';
+      });
+    }
+    function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(frame); }
+    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('resize', onScroll, {passive: true});
+    frame();
+  }
+
   /* -------------------------------------------------------------------- menu */
   EM.GUEST.menu = function (root) {
     root.className = 'main full gmenu';
@@ -364,7 +416,8 @@
     var countOut = h('span', {class: 'gcount'});
 
     var hour = cairoHour(), openNow = hour >= OPEN_FROM && hour < OPEN_TO;
-    var hero = h('section', {class: 'ghero'},
+    var hero = h('section', {class: 'ghero gflow-hero'},
+      h('div', {class: 'ghero-photo', 'data-drift': 'hero'}),
       h('div', {class: 'ghero-in'},
         h('p', {class: 'eyebrow'}, 'Charcoal grill · Cairo'),
         h('h1', null, 'Fire-grilled favourites, ready when you are'),
@@ -376,8 +429,7 @@
           h('li', null, h('b', {class: openNow ? 'live' : ''}, openNow ? 'Open now' : 'Closed'), h('span', null, openNow ? 'until 23:00' : 'opens 12:00')),
           h('li', null, h('b', null, '15 min'), h('span', null, 'pick-up')),
           h('li', null, h('b', null, EM.money(MIN_ORDER)), h('span', null, 'minimum order')),
-          h('li', null, h('b', null, '20% off'), h('span', null, 'drinks 16:00 to 18:00')))),
-      h('div', {class: 'ghero-photo'}));
+          h('li', null, h('b', null, '20% off'), h('span', null, 'drinks 16:00 to 18:00')))));
 
     var tools = h('div', {class: 'gtools', id: 'gmenu-top'},
       h('div', {class: 'gtools-row'},
@@ -424,7 +476,7 @@
       return items;
     }
 
-    function card(it) {
+    function card(it, feature) {
       var quick = !it.groups.some(function (g) { return g.required; });
       var add = h('button', {class: 'gc-add', type: 'button', 'aria-label': 'Add ' + it.name + ' to basket', onclick: function (e) {
         e.stopPropagation();
@@ -444,15 +496,30 @@
           h('div', {class: 'gc-meta'}, tagList(it), it.calories ? h('span', {class: 'gmeta'}, it.calories + ' kcal') : null,
             it.available && it.portions < 8 ? h('span', {class: 'gmeta low'}, 'Only ' + it.portions + ' left') : null),
           h('div', {class: 'gc-foot'}, h('b', {class: 'gc-price'}, EM.money(it.price)))));
-      return h('article', {class: 'gc' + (it.available ? '' : ' out')},
+      return h('article', {class: 'gc gflow-rise' + (feature ? ' gc-feature' : '') + (it.available ? '' : ' out')},
         open,
         it.available ? add : h('span', {class: 'gc-sold'}, 'Sold out'));
     }
 
+    /* Each section opens on its own photograph: the name is set inside the
+       picture, the picture fades into the page, and the dishes ride up over its
+       lower edge so nothing stops at a hard boundary. */
+    var BAND = {
+      Starters: 'img/dishes/crispy-falafel.jpg', Salads: 'img/dishes/fattoush.jpg',
+      Grill: 'img/dishes/mixed-grill-platter.jpg', Burgers: 'img/dishes/ember-classic-burger.jpg',
+      Pasta: 'img/dishes/seafood-linguine.jpg', Sides: 'img/dishes/skin-on-fries.jpg',
+      Desserts: 'img/dishes/basbousa.jpg', 'Soft drinks': 'img/dishes/cola.jpg',
+      'Coffee and tea': 'img/dishes/cappuccino.jpg', Mocktails: 'img/dishes/strawberry-mojito.jpg'
+    };
     function sectionEl(title, items, id) {
-      return h('section', {class: 'gsec', id: id},
-        h('div', {class: 'gsec-h'}, h('h3', null, title), h('span', {class: 'gsec-n'}, items.length + (items.length === 1 ? ' dish' : ' dishes'))),
-        h('div', {class: 'ggrid'}, items.map(card)));
+      var band = BAND[title] || 'img/restaurant/hero-grill.jpg';
+      return h('section', {class: 'gsec gflow-sec', id: id},
+        h('div', {class: 'gsec-band'},
+          h('div', {class: 'gsec-band-img', 'data-drift': 'band', style: {backgroundImage: 'url("' + band + '")'}}),
+          h('div', {class: 'gsec-band-in'},
+            h('h3', {class: 'gflow-lines'}, title),
+            h('span', {class: 'gsec-n'}, items.length + (items.length === 1 ? ' dish' : ' dishes')))),
+        h('div', {class: 'ggrid'}, items.map(function (it, i) { return card(it, i === 0 && items.length > 2); })));
     }
 
     function drawList() {
@@ -478,6 +545,7 @@
         if (!inCat.length) return;
         list.appendChild(sectionEl(c.name, inCat, 'sec' + c.id));
       });
+      wireMotion(list);
     }
 
     function drawChips() {
@@ -517,7 +585,7 @@
       var byId = {};
       d.categories.forEach(function (c) { byId[c.id] = c.name; });
       d.items.forEach(function (it) { it.section = byId[it.category_id] || 'Menu'; });
-      drawChips(); drawList(); drawPanel();
+      drawChips(); drawList(); drawPanel(); wireMotion(root);
     }).catch(K.fail);
   };
 
