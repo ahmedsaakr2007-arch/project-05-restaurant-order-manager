@@ -52,8 +52,20 @@ def _scope(sql: str) -> str:
     vid = _visitor()
     if "-- global" in sql or not vid:
         return sql
-    found = re.findall(r"\b(?:FROM|JOIN)\s+(customers|orders|reservations)\b(?:\s+(?:AS\s+)?([A-Za-z_][A-Za-z0-9_]*))?",
-                       sql, re.I)
+    # Only tables named at the top level count: a scoped table inside a
+    # subquery is not in scope for the outer WHERE, and naming it there made
+    # SQLite reject the whole statement ("no such column: orders.owner").
+    found = []
+    depth = 0
+    for m in re.finditer(r"[()]|\b(?:FROM|JOIN)\s+(customers|orders|reservations)\b(?:\s+(?:AS\s+)?([A-Za-z_][A-Za-z0-9_]*))?",
+                         sql, re.I):
+        token = m.group(0)
+        if token == "(":
+            depth += 1
+        elif token == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            found.append((m.group(1), m.group(2)))
     conds = []
     for table, alias in found:
         if alias and alias.lower() in ("on", "where", "join", "left", "inner", "order",
