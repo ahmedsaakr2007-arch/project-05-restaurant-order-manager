@@ -752,3 +752,7 @@ body.ovl-on { overflow: hidden; }
 
 /* Keep the hero copy readable where the photograph is brightest. */
 .gflow-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(78% 62% at 0% 62%, rgba(10, 8, 7, .62), rgba(10, 8, 7, 0) 72%); }
+
+/* The search bar sticks under the app bar, not over it. */
+.gmenu .gtools { top: 60px; }
+@media (max-width: 760px) { .gmenu .gtools { top: 58px; } }
