@@ -370,37 +370,54 @@
   }
 
   function wireMotion(root) {
-    if (REDUCE) { root.classList.add('no-motion'); return; }
+    if (REDUCE || !window.requestAnimationFrame) { root.classList.add('no-motion'); return; }
     Array.prototype.forEach.call(root.querySelectorAll('.gflow-lines'), splitWords);
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('in');
-        io.unobserve(e.target);
-      });
-    }, {rootMargin: '0px 0px -10% 0px', threshold: 0.08});
-    Array.prototype.forEach.call(root.querySelectorAll('.gflow-rise, .gflow-lines'), function (el, i) {
+    var items = Array.prototype.slice.call(root.querySelectorAll('.gflow-rise, .gflow-lines'));
+    items.forEach(function (el, i) {
       if (el.classList.contains('gflow-rise')) el.style.transitionDelay = (i % 3) * 70 + 'ms';
-      io.observe(el);
     });
     var drift = root.querySelectorAll('[data-drift]'), ticking = false;
-    function frame() {
-      ticking = false;
-      var vh = window.innerHeight || 800;
+    function vh() { return window.innerHeight || document.documentElement.clientHeight || 800; }
+    function onScreen(el) {
+      var r = el.getBoundingClientRect();
+      return r.bottom > -80 && r.top < vh() * 0.9;
+    }
+    function reveal() {
+      items = items.filter(function (el) {
+        if (!onScreen(el)) return true;
+        el.classList.add('in');
+        return false;
+      });
+    }
+    function driftFrame() {
+      var h = vh();
       Array.prototype.forEach.call(drift, function (el) {
         var r = el.getBoundingClientRect();
-        if (r.bottom < -240 || r.top > vh + 240) return;
-        var p = (r.top + r.height / 2 - vh / 2) / vh;
+        if (r.bottom < -240 || r.top > h + 240) return;
+        var p = (r.top + r.height / 2 - h / 2) / h;
         var hero = el.getAttribute('data-drift') === 'hero';
         var shift = hero ? 0 : (p * -34).toFixed(1);
         var scale = hero ? (1.08 + p * 0.05).toFixed(3) : (1.06 + Math.abs(p) * 0.02).toFixed(3);
         el.style.transform = 'translate3d(0,' + shift + 'px,0) scale(' + scale + ')';
       });
     }
+    function frame() { ticking = false; reveal(); driftFrame(); }
     function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(frame); }
+    /* Everything already on screen is revealed before the animation is armed, so
+       arming can never hide something the visitor is looking at. If the script is
+       blocked, throws, or frames are throttled, the base stylesheet still shows
+       every element: the animation only ever adds the fade. */
+    reveal();
+    document.documentElement.classList.add('m-armed');
+    frame();
     window.addEventListener('scroll', onScroll, {passive: true});
     window.addEventListener('resize', onScroll, {passive: true});
-    frame();
+    window.addEventListener('load', onScroll);
+    window.addEventListener('hashchange', onScroll);
+    window.addEventListener('pageshow', onScroll);
+    document.addEventListener('visibilitychange', onScroll);
+    setTimeout(onScroll, 600);
+    setTimeout(onScroll, 1500);
   }
 
   /* -------------------------------------------------------------------- menu */

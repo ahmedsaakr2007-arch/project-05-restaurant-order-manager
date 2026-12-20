@@ -705,9 +705,13 @@ body.ovl-on { overflow: hidden; }
 .gc-feature .gc-price { color: #fff; }
 .gc-feature .gc-add { top: 14px; right: 14px; }
 
-.gflow-rise { opacity: 0; transform: translateY(30px); transition: opacity .85s cubic-bezier(.2, .7, .2, 1), transform .85s cubic-bezier(.2, .7, .2, 1); }
+/* Content is visible by default. The entrance animation is armed by the script
+   (html.m-armed) and can only ever fade something in, never leave it hidden. */
+.gflow-rise { transition: opacity .85s cubic-bezier(.2, .7, .2, 1), transform .85s cubic-bezier(.2, .7, .2, 1); }
+html.m-armed .gflow-rise:not(.in) { opacity: 0; transform: translateY(30px); }
 .gflow-rise.in { opacity: 1; transform: none; }
-.gflow-lines .gw { display: inline-block; opacity: 0; transform: translateY(.85em); transition: opacity .75s cubic-bezier(.2, .7, .2, 1), transform .75s cubic-bezier(.2, .7, .2, 1); }
+.gflow-lines .gw { display: inline-block; transition: opacity .75s cubic-bezier(.2, .7, .2, 1), transform .75s cubic-bezier(.2, .7, .2, 1); }
+html.m-armed .gflow-lines:not(.in) .gw { opacity: 0; transform: translateY(.85em); }
 .gflow-lines.in .gw { opacity: 1; transform: none; }
 
 @media (max-width: 1020px) {
