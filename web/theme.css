@@ -73,7 +73,7 @@ body { background: var(--page-bg); }
 .keypad button { height: 58px; border-radius: 14px; border: 1px solid #C9CAD3; background: #fff; color: #252A35; font-size: 22px; font-weight: 700; cursor: pointer; }
 .keypad button:hover { background: #FFDBCC; }
 .keypad button.go { background: #D73C03; color: #fff; border-color: #D73C03; }
-.hint-pins { font-size: 12.5px; color: #626573; }
+.hint-pins { font-size: 14px; color: #626573; }
 @media (max-width: 900px) { .gate-staff { grid-template-columns: 1fr; } .gate-hero { padding: 28px; } .gate-hero h1 { font-size: 30px; } }
 
 /* ------------------------------------------------ floor plan */
@@ -293,3 +293,6 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .modal { display: flex; flex-direction: column; overflow: hidden; }
 .modal .modal-head, .modal .modal-actions { flex: 0 0 auto; }
 .modal .modal-body { min-height: 0; overflow-y: auto; }
+
+/* One quiet line where the person acts, in place of a banner over the page. */
+.demo-note { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 8px 0 0; }

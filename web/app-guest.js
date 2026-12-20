@@ -96,6 +96,7 @@
         var go = K.btn('Checkout', 'primary', checkout, 'bag');
         if (short > 0) { go.disabled = true; go.title = 'Minimum order ' + EM.money(MIN_ORDER); }
         side.appendChild(go);
+        side.appendChild(h('p', {class: 'demo-note'}, 'This is a demonstration build with sample data. Nothing is charged and no real order reaches a kitchen.'));
       }
     }
     function checkout() {

@@ -52,7 +52,8 @@
         h('p', null, 'Floor plan, orders, kitchen display, bookings, stock and sales reports. Pick your name and enter your PIN to clock in.')),
       h('div', {class: 'gate-guest'},
         h('button', {class: 'btn primary', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('menu'); EM.start(); }}, K.icon('bag', 16), 'Order food online'),
-        h('button', {class: 'btn ghost', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('reserve'); EM.start(); }}, K.icon('calendar', 16), 'Book a table')));
+        h('button', {class: 'btn ghost', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('reserve'); EM.start(); }}, K.icon('calendar', 16), 'Book a table')),
+      h('p', {class: 'demo-note'}, 'This is a demonstration build with sample data. The menu, the orders and the bookings are all examples.'));
     g.appendChild(h('div', {class: 'gate-staff'}, hero, panel));
     function drawPeople() {
       K.clear(panel);
@@ -61,6 +62,7 @@
         return h('button', {type: 'button', onclick: function () { pick = s; pin = ''; drawPin(); }}, K.avatar(s.name, 38), h('span', null, h('b', null, s.name), h('small', null, s.role)), s.on_shift ? h('i', {class: 'live', title: 'On shift'}) : null);
       })));
       panel.appendChild(h('p', {class: 'hint-pins'}, 'Demo PINs: manager 1111, server 1234, host 5678, kitchen 6789.'));
+      panel.appendChild(h('p', {class: 'demo-note'}, 'This is a demonstration build with sample data. The names, the PINs and the orders are all examples.'));
     }
     function drawPin() {
       K.clear(panel);
