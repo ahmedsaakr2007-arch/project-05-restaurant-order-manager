@@ -756,3 +756,10 @@ body.ovl-on { overflow: hidden; }
 /* The search bar sticks under the app bar, not over it. */
 .gmenu .gtools { top: 60px; }
 @media (max-width: 760px) { .gmenu .gtools { top: 58px; } }
+
+/* On a phone the search field gets its own line; the sort stays beside it only when it fits. */
+@media (max-width: 470px) {
+  .gmenu .gtools-row { flex-wrap: wrap; gap: 8px; }
+  .gmenu .gsearch-wrap { flex: 1 1 100%; }
+  .gmenu .gsearch { width: 100%; }
+}
