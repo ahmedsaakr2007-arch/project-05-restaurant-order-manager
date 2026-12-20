@@ -171,6 +171,7 @@ def _get_routes():
     with _lock:
         if _routes is None:
             _prepare_db()
+            _migrate_store()
             hub = _app_entry.get_hub()
             _routes = build_routes(hub)
     return _routes
@@ -236,6 +237,47 @@ def _diag():
         except Exception as exc:
             out[label + "_error"] = str(exc)[:120]
     return out
+
+
+def _migrate_store() -> None:
+    """Bring a hosted database up to this build's sample data version.
+
+    When a Turso database is configured the app reads it instead of the local
+    file, so the seed data shipped with the build never reaches it. The money
+    columns there were written as dollars; scaling them once, and stamping the
+    version, keeps the hosted data in step with the code.
+    """
+    import store as _store
+    if not _store.enabled():
+        return
+    try:
+        con = _store.connect()
+    except Exception:
+        return
+    try:
+        row = con.execute("SELECT value FROM meta WHERE key = 'data_version'").fetchone()
+        have = row[0] if row else None
+        if have == DATA_VERSION:
+            return
+        if have is None:
+            for sql in (
+                "UPDATE items SET price = CAST(ROUND(price * 25.0 / 5.0) * 5 AS INTEGER), cost = ROUND(cost * 25.0, 2)",
+                "UPDATE modifiers SET price = CAST(ROUND(price * 25.0 / 5.0) * 5 AS INTEGER)",
+                "UPDATE ingredients SET unit_cost = ROUND(unit_cost * 25.0, 2)",
+                "UPDATE promotions SET min_total = ROUND(min_total * 25.0, 2)",
+                "UPDATE staff SET hourly_wage = ROUND(hourly_wage * 25.0, 2)",
+                "UPDATE items SET name = 'Basbousa', description = 'Semolina cake, syrup, pistachio' WHERE name = 'Basbousa and Ice Cream'",
+            ):
+                con.execute(sql)
+        con.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('data_version', ?)", (DATA_VERSION,))
+        con.commit()
+    except Exception:
+        pass
+    finally:
+        try:
+            con.close()
+        except Exception:
+            pass
 
 
 def application(environ, start_response):
