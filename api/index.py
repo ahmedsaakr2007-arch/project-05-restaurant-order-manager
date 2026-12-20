@@ -101,7 +101,7 @@ SEED_DB = os.path.join(BASE, "seed.db")
 # Bump this whenever the sample data changes. The writable database lives in the
 # host's temporary folder, which can outlive a deployment, so without a stamp a
 # new build would keep serving the previous data.
-DATA_VERSION = "egp-1"
+DATA_VERSION = "egp-2"
 
 
 def _seed_is_current() -> bool:
