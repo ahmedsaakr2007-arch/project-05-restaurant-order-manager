@@ -574,7 +574,7 @@ class OrdersMixin(Core):
                 self.apply_promo(oid, promo)
             t = self.totals(oid)
             if t["subtotal"] < ONLINE_MIN:
-                raise ValidationError("The minimum online order is 8.00")
+                raise ValidationError("The minimum online order is " + money(ONLINE_MIN))
             self.send(oid)
             self.pay(oid, method if method in ("card", "wallet") else "card", None, 0, None)
         except ValidationError:

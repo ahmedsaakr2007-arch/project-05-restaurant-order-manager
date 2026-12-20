@@ -13,6 +13,7 @@ import mimetypes
 import os
 import secrets
 import shutil
+import sqlite3
 import sys
 import threading
 import time
@@ -103,6 +104,24 @@ SEED_DB = os.path.join(BASE, "seed.db")
 DATA_VERSION = "egp-1"
 
 
+def _seed_is_current() -> bool:
+    """Whether the bundled database carries this build's sample data.
+
+    A build cache can hand back an older seed.db, and copying that would serve
+    stale prices under the new code. When the marker is missing or different the
+    file is ignored and the app seeds itself from its own script instead.
+    """
+    try:
+        con = sqlite3.connect(SEED_DB)
+        try:
+            row = con.execute("SELECT value FROM meta WHERE key = 'data_version'").fetchone()
+        finally:
+            con.close()
+    except Exception:
+        return False
+    return bool(row) and str(row[0]) == DATA_VERSION
+
+
 def _prepare_db():
     """Give the app a database before it asks for one.
 
@@ -130,7 +149,7 @@ def _prepare_db():
             os.makedirs(folder, exist_ok=True)
         except OSError:
             pass
-    if os.path.exists(SEED_DB):
+    if os.path.exists(SEED_DB) and _seed_is_current():
         try:
             shutil.copyfile(SEED_DB, target)
         except OSError:

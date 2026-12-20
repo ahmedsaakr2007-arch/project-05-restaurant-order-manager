@@ -42,6 +42,8 @@ CATS = [("Starters", "#D73C03", "fry", 0), ("Salads", "#2583E3", "cold", 0), ("G
         ("Sides", "#626573", "fry", 0), ("Desserts", "#C42B44", "pastry", 0), ("Soft drinks", "#1D68B5", "bar", 1), ("Coffee and tea", "#393E4B", "bar", 1), ("Mocktails", "#164E88", "bar", 1)]
 SUPPLIERS = [("Nile Fresh Produce", "Hossam Ali", "0000 000 0101", 1), ("Delta Meats and Poultry", "Ibrahim Zaki", "0000 000 0102", 2), ("Blue Coast Seafood", "Mona Said", "0000 000 0103", 1),
              ("Golden Mill Dry Goods", "Tarek Gad", "0000 000 0104", 3), ("Dairy Farm Co", "Heba Anwar", "0000 000 0105", 1), ("Beverage Hub", "Walid Samy", "0000 000 0106", 2)]
+DATA_VERSION = "egp-1"
+
 # The demo trades in Egyptian pounds. The seed numbers were written as dollars,
 # so every money column is scaled once here: prices, costs, wages and thresholds.
 CUR = 25
@@ -466,6 +468,7 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
             except ValidationError:
                 pass
     db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('anchor_date', ?)", (today,))
+    db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('data_version', ?)", (DATA_VERSION,))
     db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('last_seen', ?)", (real_now.strftime("%Y-%m-%d %H:%M:%S"),))
     db.close()
     if not quiet:
