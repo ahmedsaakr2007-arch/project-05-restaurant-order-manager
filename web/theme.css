@@ -231,7 +231,8 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .gcard b { display: block; } .gcard p { color: var(--muted); font-size: 13px; margin: 3px 0 6px; } .gcard .price { font-weight: 800; }
 .gcard .pic { position: relative; overflow: hidden; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; color: var(--soft-ink); min-height: 96px; aspect-ratio: 1 / 1; }
 .gcard .pic .pic-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.gcard .pic .pic-type { position: relative; z-index: 1; padding: 8px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.gcard .pic .pic-type { position: relative; z-index: 1; padding: 8px 6px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.2; text-wrap: balance; overflow-wrap: break-word; letter-spacing: .01em; }
+.gcard .pic .pic-type::after { content: ""; display: block; width: 18px; height: 2px; margin: 6px auto 0; background: currentColor; opacity: .45; border-radius: 2px; }
 .gcard.out { opacity: .55; cursor: not-allowed; }
 .basket { position: sticky; top: 76px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 10px; box-shadow: var(--shadow); }
 .bl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
