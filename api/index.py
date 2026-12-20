@@ -216,29 +216,6 @@ def _original_path(environ):
     return path
 
 
-def _diag():
-    import glob
-    target = os.environ.get("APP_DB") or "/tmp/app.db"
-    out = {"app_db": target, "exists": os.path.exists(target), "data_version": DATA_VERSION,
-           "sha_env": os.environ.get("VERCEL_GIT_COMMIT_SHA"), "deploy_env": os.environ.get("VERCEL_DEPLOYMENT_ID"),
-           "tmp_dbs": sorted(os.path.basename(p) for p in glob.glob("/tmp/app-*.db")),
-           "turso": bool(os.environ.get("TURSO_DATABASE_URL")), "seed_exists": os.path.exists(SEED_DB),
-           "seed_current": _seed_is_current() if os.path.exists(SEED_DB) else None}
-    for label, path in (("target", target), ("seed", SEED_DB)):
-        try:
-            con = sqlite3.connect(path)
-            try:
-                row = con.execute("SELECT value FROM meta WHERE key = 'data_version'").fetchone()
-                price = con.execute("SELECT price FROM items ORDER BY id LIMIT 1").fetchone()
-            finally:
-                con.close()
-            out[label + "_version"] = row[0] if row else None
-            out[label + "_item1_price"] = price[0] if price else None
-        except Exception as exc:
-            out[label + "_error"] = str(exc)[:120]
-    return out
-
-
 def _migrate_store() -> None:
     """Bring a hosted database up to this build's sample data version.
 
@@ -297,8 +274,6 @@ def application(environ, start_response):
         tenancy.set_visitor(visitor)
     except Exception:
         pass
-    if path == "/api/_diag":
-        return _json_out(start_response, "200 OK", _diag())
     routes = _get_routes()
     if path.startswith("/api/"):
         handler = routes.get(path)
