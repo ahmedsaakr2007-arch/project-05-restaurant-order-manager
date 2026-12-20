@@ -2,6 +2,30 @@
 (function () {
   'use strict';
   var h = K.h, A = K.api, B = EM.BO = {};
+
+  /* Online orders placed from this browser. The demo server keeps its database in a
+     temporary folder on the host, so an order placed from the guest site can outlive
+     the request that made it only in the browser. The guest flow saves each order
+     here, and this is where the back office reads it, next to the server's own checks. */
+  function browserOrders() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('em_order_') !== 0) continue;
+        var rec = JSON.parse(localStorage.getItem(k) || 'null');
+        var o = rec && rec.order;
+        if (!o || !o.code) continue;
+        out.push({saved_at: rec.saved_at || 0, code: o.code, name: o.name || 'Guest',
+          items: (o.lines || []).reduce(function (sum, l) { return sum + (l.qty || 0); }, 0),
+          where: o.table ? 'table ' + o.table : 'pick-up',
+          state: ['Received', 'Cooking', 'Ready', 'Collected'][Math.max(0, Math.min(3, (o.step || 1) - 1))],
+          total: (o.totals || {}).total || 0});
+      }
+    } catch (e) {}
+    out.sort(function (a, b) { return b.saved_at - a.saved_at; });
+    return out.slice(0, 6);
+  }
   EM.BO_NAV = [['Overview', [['dashboard', 'grid', 'Dashboard'], ['reports', 'chart', 'Reports']]], ['Menu and stock', [['menu', 'utensils', 'Menu'], ['inventory', 'box', 'Inventory'], ['purchasing', 'truck', 'Purchasing'], ['waste', 'trash', 'Waste and voids']]],
     ['People', [['guests', 'users', 'Guests'], ['team', 'user', 'Team and shifts'], ['promos', 'tag', 'Offers']]], ['System', [['settings', 'cog', 'Settings']]]];
   var RULES = ['A check needs at least one item before it is sent (R1)', 'A table holds one open dine-in check (R2)', 'Items that are 86\'d or out of stock cannot be added (R3)', 'Required options must be chosen (R4)',
@@ -30,6 +54,15 @@
         K.card('Sales, last 14 days', K.bars(d.spark.map(function (v, i) { return {label: String(i + 1), value: v, color: i === d.spark.length - 1 ? '#FF4C00' : '#1D68B5'}; }), {height: 220})),
         K.card('Today by hour', h('div', null, heat(d.hours), h('div', {class: 'row', style: {marginTop: '14px'}}, K.badge(d.orders_today + ' checks', 'info'), K.badge(d.covers_today + ' covers'), K.badge('Avg ' + EM.money(d.avg_check), 'ok'), K.badge('Tips ' + EM.money(d.tips_today))))));
       root.appendChild(rowA);
+      var online = browserOrders();
+      if (online.length) {
+        root.appendChild(K.card('Online orders from this browser', h('div', {class: 'list'}, online.map(function (o) {
+          return h('div', {class: 'item'}, h('b', null, o.code),
+            h('span', {class: 'grow muted'}, o.name + ' · ' + o.items + (o.items === 1 ? ' dish · ' : ' dishes · ') + o.where),
+            K.badge(o.state, 'info'), h('b', null, EM.money(o.total)));
+        })), h('p', {class: 'muted small', style: {marginTop: '10px'}},
+          'These were placed from the guest site in this browser and are kept here, alongside the checks the demo server holds. Nothing was charged.')));
+      }
       var tops = d.top, mx = Math.max.apply(null, tops.map(function (t) { return t.qty; }).concat([1]));
       root.appendChild(h('div', {class: 'grid cols-3'},
         K.card('Next bookings', h('div', null, d.upcoming.map(function (r) { return h('div', {class: 'resrow'}, h('span', {class: 'at'}, r.at), h('div', null, h('b', null, r.guest_name), h('small', {class: 'muted', style: {display: 'block'}}, r.party + ' guests' + (r.table_label ? '  ' + r.table_label : ''))), r.late ? K.badge('Late', 'bad') : K.badge(r.in_min > 0 ? 'in ' + r.in_min + ' min' : 'now', 'info')); }), d.upcoming.length ? null : h('p', {class: 'empty'}, 'No more bookings today'))),

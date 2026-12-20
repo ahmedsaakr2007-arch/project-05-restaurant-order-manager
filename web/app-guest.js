@@ -4,7 +4,7 @@
   var h = K.h, A = K.api;
   var EM = window.EM;
   var BK = 'em_basket';
-  var MIN_ORDER = 8;
+  var MIN_ORDER = 200;
   var OPEN_FROM = 12, OPEN_TO = 23;
 
   function basket() { try { return JSON.parse(localStorage.getItem(BK) || '[]'); } catch (e) { return []; } }
@@ -313,7 +313,7 @@
         pane.appendChild(h('div', {class: 'gfield'}, h('span', null, 'Pay with'), pay));
         pane.appendChild(h('label', {class: 'gfield'}, h('span', null, 'Promo code'), promo));
         pane.appendChild(h('label', {class: 'gfield'}, h('span', null, 'Note for the kitchen'), note));
-        pane.appendChild(h('p', {class: 'muted small'}, 'Nothing is charged in this demo. Placing the order only shows you the tracking screen.'));
+        pane.appendChild(h('p', {class: 'muted small'}, 'Nothing is charged in this demo. Placing the order shows you the tracking screen, and the back office dashboard lists it from this browser.'));
       }
       next.textContent = step === 3 ? 'Place order' + (quote ? ' · ' + EM.money(quote.total) : '') : 'Continue';
       next.disabled = false;
@@ -527,15 +527,55 @@
     var code = EM.arg() || localStorage.getItem('em_last_code') || '';
     var box = h('div'), timer = null;
     var inp = K.input({placeholder: 'For example E-1618KA', value: code});
+    var preview = h('div', {class: 'gtrack-preview'});
+
+    function drawPreview() {
+      K.clear(preview);
+      preview.appendChild(h('div', {class: 'gtrack-preview-h'}, h('p', {class: 'eyebrow'}, 'What tracking looks like'),
+        h('span', {class: 'gpv-tag'}, 'Example')));
+      preview.appendChild(h('ol', {class: 'gpv-steps'}, ['Received', 'Cooking', 'Ready', 'Collected'].map(function (s, i) {
+        return h('li', {class: i < 3 ? 'on' : ''}, h('i', null, i < 3 ? K.icon('check', 12) : String(i + 1)), h('span', null, s));
+      })));
+      preview.appendChild(h('div', {class: 'tlines'}, [['Mixed Grill Platter', 'Cooking'], ['Baba Ghanoush', 'Ready']].map(function (l) {
+        return h('div', {class: 'tline'}, h('div', {class: 'bline-pic'}, dishPic({name: l[0]})),
+          h('div', {class: 'bline-txt'}, h('b', null, '1 × ' + l[0]), h('small', null, 'Example line')),
+          h('span', {class: 'gpv-state'}, l[1]));
+      })));
+      preview.appendChild(h('p', {class: 'muted small'}, 'Every dish on your order, its own status, the running total, and a rating once you have eaten.'));
+    }
+
+    /* One tap, no receipt: place a small demo order and land on its tracking page,
+       so a visitor can see the whole thing work before they have ordered anything. */
+    function startDemo(btn) {
+      btn.disabled = true;
+      A('guest/menu').then(function (d) {
+        var it = (d.items || []).filter(function (x) { return x.available !== false; })[0];
+        if (!it) throw new Error('The menu is not available right now');
+        return A('guest/order', {name: 'Demo guest', phone: '01000000000', kind: 'pickup',
+          items: [{item_id: it.id, qty: 2, mods: [], note: ''}], minutes: 15, promo: '', table: '', method: 'card',
+          note: 'Demo order started from the tracking page'});
+      }).then(function (r) {
+        try { localStorage.setItem('em_last_code', r.code); localStorage.setItem('em_order_' + r.code, JSON.stringify({saved_at: Date.now(), order: r})); } catch (e) {}
+        K.toast('Demo order placed');
+        EM.go('track', r.code);
+      }).catch(function (e) { btn.disabled = false; K.fail(e); });
+    }
+
+    var demoBtn = K.btn('Start a demo order', 'ghost', function () { startDemo(demoBtn); }, 'play');
+    drawPreview();
     root.appendChild(h('div', {class: 'gtrack'},
       h('div', {class: 'gtrack-head'}, h('p', {class: 'eyebrow'}, 'Track my order'), h('h2', null, 'Where is my food?'),
-        h('p', {class: 'muted'}, 'Enter the code on your receipt and we will show you the kitchen’s progress.')),
-      h('div', {class: 'gtrack-form'}, h('label', {class: 'gsearch-wrap'}, K.icon('receipt', 17), inp),
-        K.btn('Show order', 'primary', function () { EM.go('track', inp.value.trim()); })),
-      box));
+        h('p', {class: 'muted'}, 'The code is printed on your receipt. No receipt handy? Start a demo order and watch the kitchen work.')),
+      h('div', {class: 'gtrack-card'},
+        h('div', {class: 'gtrack-form'}, h('label', {class: 'gsearch-wrap'}, K.icon('receipt', 17), inp),
+          K.btn('Show order', 'primary', function () { EM.go('track', inp.value.trim()); })),
+        h('div', {class: 'gtrack-demo'}, h('p', {class: 'muted small'}, 'A demo order is not sent to a kitchen and nothing is charged.'), demoBtn)),
+      box,
+      preview));
 
     function draw(r) {
       K.clear(box);
+      if (preview) preview.hidden = true;
       var steps = ['Received', 'Cooking', 'Ready', 'Collected'];
       var fb = r.feedback, stars = 0;
       box.appendChild(h('div', {class: 'tcard'},

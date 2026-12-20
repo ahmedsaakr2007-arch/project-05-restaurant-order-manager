@@ -55,9 +55,9 @@ Every dish on the menu now carries a real photograph. These five were found in a
 
 Two dishes had nothing honest on Pixabay, so they come from Wikimedia Commons under CC BY-SA, which requires the attribution below wherever the photographs are shown:
 
-- `basbousa-and-ice-cream.jpg` - Basbousa and Ice Cream - "Basboussa - harisa - بسبوسة photo2" by Sami Mlouhi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Basboussa_-_harisa_-_%D8%A8%D8%B3%D8%A8%D9%88%D8%B3%D8%A9_photo2.jpg , licence https://creativecommons.org/licenses/by-sa/4.0/
+- `basbousa.jpg` - Basbousa - "Basboussa - harisa - بسبوسة photo2" by Sami Mlouhi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Basboussa_-_harisa_-_%D8%A8%D8%B3%D8%A8%D9%88%D8%B3%D8%A9_photo2.jpg , licence https://creativecommons.org/licenses/by-sa/4.0/
 - `cheese-sambousek.jpg` - Cheese Sambousek - "Sambousek (4009290205)" by Charles Haynes, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Sambousek_(4009290205).jpg , licence https://creativecommons.org/licenses/by-sa/2.0/
 
-Note on honesty: the Blue Lagoon picture is a blue lemonade-style mocktail, not a glass of this restaurant's drink; the Basbousa picture shows the semolina cake without the ice cream scoop. The sambousek picture shows the pastry pocket but the cheese filling is not visible. Each was checked by eye before use.
+Note on honesty: the Blue Lagoon picture is a blue lemonade-style mocktail, not a glass of this restaurant's drink. The sambousek picture shows the pastry pocket but the cheese filling is not visible. The basbousa picture shows the semolina cake with syrup and pistachio, which is what the dish is called. Each was checked by eye before use.
 
 If a dish ever loses its photograph, its card falls back to the dish name set in the site's own type on the warm accent ground, the same size as the photographs.

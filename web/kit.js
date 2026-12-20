@@ -159,7 +159,14 @@
   /* ------------------------------------------------------------- formats */
   K.locale = function () { var l = localStorage.getItem(LANG_KEY) || 'en'; return l === 'ku' ? 'ckb' : l; };
   K.num = function (n, o) { try { return new Intl.NumberFormat(K.locale(), o).format(n); } catch (e) { return String(n); } };
-  K.money = function (n, cur) { return K.num(n, {style: 'currency', currency: cur || 'USD', maximumFractionDigits: 2}); };
+  /* One currency for the demo: Egyptian pounds, the restaurant is in Cairo.
+     Whole pounds print without decimals, so a menu reads 155 not 155.00. */
+  K.money = function (n, cur) {
+    var v = Number(n) || 0, abs = Math.abs(v);
+    var whole = Math.abs(abs - Math.round(abs)) < 0.005;
+    var txt = abs.toLocaleString('en-US', {minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2});
+    return (v < 0 ? '-' : '') + 'E£ ' + txt;
+  };
   K.date = function (s, o) {
     var d = typeof s === 'string' ? new Date(s.length === 10 ? s + 'T00:00:00' : s.replace(' ', 'T')) : s;
     try { return new Intl.DateTimeFormat(K.locale(), o || {weekday: 'short', day: 'numeric', month: 'short'}).format(d); }

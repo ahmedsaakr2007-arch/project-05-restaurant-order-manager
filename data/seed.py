@@ -42,6 +42,10 @@ CATS = [("Starters", "#D73C03", "fry", 0), ("Salads", "#2583E3", "cold", 0), ("G
         ("Sides", "#626573", "fry", 0), ("Desserts", "#C42B44", "pastry", 0), ("Soft drinks", "#1D68B5", "bar", 1), ("Coffee and tea", "#393E4B", "bar", 1), ("Mocktails", "#164E88", "bar", 1)]
 SUPPLIERS = [("Nile Fresh Produce", "Hossam Ali", "0000 000 0101", 1), ("Delta Meats and Poultry", "Ibrahim Zaki", "0000 000 0102", 2), ("Blue Coast Seafood", "Mona Said", "0000 000 0103", 1),
              ("Golden Mill Dry Goods", "Tarek Gad", "0000 000 0104", 3), ("Dairy Farm Co", "Heba Anwar", "0000 000 0105", 1), ("Beverage Hub", "Walid Samy", "0000 000 0106", 2)]
+# The demo trades in Egyptian pounds. The seed numbers were written as dollars,
+# so every money column is scaled once here: prices, costs, wages and thresholds.
+CUR = 25
+
 ING = [
     ("Beef mince", "kg", 40, 12, 9, 1), ("Chicken breast", "kg", 40, 12, 5.5, 1), ("Lamb", "kg", 25, 8, 12, 1), ("Ribeye", "kg", 20, 6, 18, 1), ("Sea bass", "kg", 14, 5, 14, 2),
     ("Shrimp", "kg", 12, 4, 16, 2), ("Chickpeas", "kg", 20, 6, 1.8, 3), ("Tahini", "kg", 8, 2, 6, 3), ("Potatoes", "kg", 60, 15, 0.7, 0), ("Tomatoes", "kg", 30, 10, 0.9, 0),
@@ -86,7 +90,7 @@ ITEMS = [
     ("Sides", "Garlic Bread", "Toasted, garlic butter", 3.8, .9, 6, 2, "veg", 340, "#FF9367", [("Flour", .08), ("Butter", .02)], []),
     ("Desserts", "Molten Chocolate Cake", "Warm centre, vanilla cream", 8.5, 2.3, 12, 3, "veg", 620, "#932033", [("Dark chocolate", .06), ("Butter", .03), ("Eggs", 1), ("Flour", .03)], []),
     ("Desserts", "Om Ali", "Egyptian bread pudding, nuts, cream", 6.9, 1.7, 10, 3, "veg", 540, "#FFB79A", [("Milk", .2), ("Cream", .05), ("Sugar", .04), ("Flour", .03)], []),
-    ("Desserts", "Basbousa and Ice Cream", "Semolina cake, syrup, vanilla scoop", 6.5, 1.5, 6, 3, "veg", 480, "#FF9367", [("Flour", .06), ("Sugar", .04), ("Cream", .05)], []),
+    ("Desserts", "Basbousa", "Semolina cake, syrup, pistachio", 6.5, 1.5, 6, 3, "veg", 480, "#FF9367", [("Flour", .06), ("Sugar", .04), ("Cream", .05)], []),
     ("Desserts", "Strawberry Cheesecake", "Baked, berry compote", 7.9, 2.2, 4, 3, "veg", 510, "#F98699", [("Strawberries", .08), ("Cream", .08), ("Flour", .04)], []),
     ("Soft drinks", "Cola", "Chilled can", 2.5, .6, 1, 1, "", 140, "#FF4C00", [("Soda water", .33)], []),
     ("Soft drinks", "Sparkling Water", "Bottle, 330ml", 2.8, .5, 1, 1, "", 0, "#D3E6F9", [("Soda water", .33)], []),
@@ -200,7 +204,7 @@ class Sim:
                 self.advance(self.rng.uniform(8, 18))
                 hub.fire_course(oid, course)
                 self.cook_all(oid)
-        if self.rng.random() < 0.2 and hub.db.row("SELECT id FROM promotions WHERE code = 'FAMILY15'") and hub.totals(oid)["subtotal"] >= 40:
+        if self.rng.random() < 0.2 and hub.db.row("SELECT id FROM promotions WHERE code = 'FAMILY15'") and hub.totals(oid)["subtotal"] >= 40 * CUR:
             hub.apply_promo(oid, "FAMILY15")
         elif self.rng.random() < 0.1:
             hub.apply_discount(oid, 10, "Regular guest")
@@ -254,7 +258,7 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
         db.insert("suppliers", {"name": s[0], "contact": s[1], "phone": s[2], "lead_days": s[3]})
     sup = [r["id"] for r in db.rows("SELECT id FROM suppliers ORDER BY id")]
     for n, role, pin, st, wage, col in STAFF:
-        db.insert("staff", {"name": n, "role": role, "pin": pin, "station": st, "hourly_wage": wage, "color": col})
+        db.insert("staff", {"name": n, "role": role, "pin": pin, "station": st, "hourly_wage": round(wage * CUR, 2), "color": col})
     ar = []
     for n, col in AREAS:
         ar.append(db.insert("areas", {"name": n, "color": col}))
@@ -265,17 +269,17 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
         cat_id[n] = db.insert("categories", {"name": n, "color": col, "station": st, "is_drink": dr, "sort": i})
     ing_id: dict[str, int] = {}
     for n, unit, stock, par, cost, si in ING:
-        ing_id[n] = db.insert("ingredients", {"name": n, "unit": unit, "stock": stock, "par": par, "unit_cost": cost, "supplier_id": sup[si], "shelf_days": 3 if unit == "kg" else 7})
+        ing_id[n] = db.insert("ingredients", {"name": n, "unit": unit, "stock": stock, "par": par, "unit_cost": round(cost * CUR, 2), "supplier_id": sup[si], "shelf_days": 3 if unit == "kg" else 7})
     for cat, name, desc, price, cost, prep, course, tags, cal, tone, recipe, groups in ITEMS:
-        iid = db.insert("items", {"category_id": cat_id[cat], "name": name, "description": desc, "price": price, "cost": cost, "prep_min": prep, "course": course, "tags": tags, "calories": cal, "tone": tone})
+        iid = db.insert("items", {"category_id": cat_id[cat], "name": name, "description": desc, "price": int(round(price * CUR / 5.0) * 5), "cost": round(cost * CUR, 2), "prep_min": prep, "course": course, "tags": tags, "calories": cal, "tone": tone})
         for ing, q in recipe:
             db.insert("recipe_lines", {"item_id": iid, "ingredient_id": ing_id[ing], "qty": q})
         for gname, req, mx, opts in groups:
             gid = db.insert("modifier_groups", {"item_id": iid, "name": gname, "required": req, "max_pick": mx})
             for on, op in opts:
-                db.insert("modifiers", {"group_id": gid, "name": on, "price": op})
+                db.insert("modifiers", {"group_id": gid, "name": on, "price": int(round(op * CUR / 5.0) * 5)})
     for code, name, pct, mn, dr in PROMOS:
-        db.insert("promotions", {"code": code, "name": name, "percent": pct, "min_total": mn, "drinks_only": dr})
+        db.insert("promotions", {"code": code, "name": name, "percent": pct, "min_total": round(mn * CUR, 2), "drinks_only": dr})
     for n, ph, pts, vis, al, note, vip in GUESTS:
         db.insert("customers", {"name": n, "phone": ph, "email": n.lower().replace(" ", ".").replace("-", "") + "@example.com", "points": pts, "visits": vis, "allergies": al, "notes": note, "vip": vip})
     base = {n: stock for n, _, stock, *_ in ING}
@@ -377,7 +381,7 @@ def seed(path: str | None = None, days: int = 20, quiet: bool = False) -> None:
         ("P7", 3, 12, "ordering", ["Fattoush", "Cappuccino"]),
         ("B2", 2, 6, "cooking", ["Ember Classic Burger", "Cola"]),
         ("L2", 3, 46, "dessert", ["Fettuccine Alfredo", "Chicken Pesto Pasta", "Om Ali", "Molten Chocolate Cake", "Caffe Latte"]),
-        ("V1", 9, 70, "paying", ["Mixed Grill Platter", "Lamb Chops", "Ribeye Steak", "Garlic Shrimp", "Fattoush", "Baba Ghanoush", "Basbousa and Ice Cream", "Turkish Coffee"]),
+        ("V1", 9, 70, "paying", ["Mixed Grill Platter", "Lamb Chops", "Ribeye Steak", "Garlic Shrimp", "Fattoush", "Baba Ghanoush", "Basbousa", "Turkish Coffee"]),
     ]
     by_name = {i["name"]: i for i in sim.items.values()}
     for tl, guests, ago, stage, names in live:
