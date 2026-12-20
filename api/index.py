@@ -226,3 +226,6 @@ def application(environ, start_response):
     with open(full, "rb") as fh:
         data = fh.read()
     return _send(start_response, "200 OK", data, ctype)
+
+# Deploy marker: the bundled seed database is copied per instance at cold start.
+DATA_MARK = "egp-1"
