@@ -49,22 +49,27 @@ body { background: var(--page-bg); }
 .main.full { padding: 0; max-width: none; }
 
 /* ------------------------------------------------ staff gate */
-.gate-staff { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--nav); color: #fff; }
-.gate-hero { padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(900px 500px at 10% 0%, #FF4C0033, transparent 60%), linear-gradient(160deg, #252A35, #14171E); }
-.gate-hero h1 { color: #fff; font-size: 44px; line-height: 1.05; margin: 22px 0 12px; max-width: 520px; }
-.gate-hero p { color: #C9CAD3; max-width: 480px; font-size: 16px; }
-.gate-hero .brandmark { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 850; color: #fff; }
-.gate-hero .brandmark i { width: 46px; height: 46px; border-radius: 14px; background: var(--brand); display: grid; place-items: center; }
+.gate-staff { position: relative; min-height: 100vh; display: block; background: var(--nav); color: #fff; }
+.gate-photo { position: absolute; inset: 0; overflow: hidden; background: #14171E url("img/restaurant/ribeye-grill.jpg") center 55% / cover no-repeat; }
+.gate-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 12, 16, .64) 0%, rgba(10, 12, 16, .58) 45%, rgba(10, 12, 16, .92) 100%); }
+.gate-flow { position: relative; z-index: 3; min-height: 100vh; max-width: 580px; margin-inline: auto; padding: 48px 24px 56px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.gate-intro { display: grid; gap: 10px; text-align: start; justify-items: start; }
+.gate-intro h1 { color: #fff; font-size: clamp(28px, 4.4vw, 40px); line-height: 1.06; margin: 0; max-width: 22ch; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.gate-intro p { color: #EDEDF2; max-width: 46ch; margin: 0; font-size: 16px; text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
+.gate-intro .brandmark { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 850; color: #fff; }
+.gate-intro .brandmark i { width: 46px; height: 46px; border-radius: 14px; background: var(--brand); display: grid; place-items: center; }
 .gate-guest { display: flex; gap: 12px; flex-wrap: wrap; }
-.gate-guest .btn.ghost { background: transparent; color: #fff; border-color: #626573; }
-.gate-panel { background: #F8F9FC; color: #252A35; padding: 36px 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.gate-guest .btn { min-height: 46px; }
+.gate-guest .btn.ghost { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .45); }
+.gate-flow .demo-note.on-photo { color: #D9DAE2; }
+.gate-panel { background: #F8F9FC; color: #252A35; padding: 26px; border-radius: 24px; box-shadow: 0 26px 70px rgba(0, 0, 0, .45); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .gate-panel h2 { color: #252A35; font-size: 24px; }
 .gate-panel .muted { color: #626573; }
 .crew { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .crew button { display: flex; align-items: center; gap: 10px; text-align: start; background: #fff; color: #252A35; border: 2px solid #DDDDE4; border-radius: 14px; padding: 10px; cursor: pointer; }
 .crew button:hover { border-color: #FF4C00; }
 .crew button.on { border-color: #FF4C00; background: #FFDBCC; }
-.crew b { display: block; line-height: 1.2; } .crew small { color: #626573; text-transform: capitalize; }
+.crew b { display: block; line-height: 1.2; } .crew small { color: #626573; text-transform: capitalize; font-size: 14px; }
 .crew .live { margin-inline-start: auto; width: 9px; height: 9px; border-radius: 50%; background: #1E7F52; }
 .pin { display: grid; gap: 14px; max-width: 320px; }
 .pin-dots { display: flex; gap: 12px; justify-content: center; }
@@ -74,7 +79,7 @@ body { background: var(--page-bg); }
 .keypad button:hover { background: #FFDBCC; }
 .keypad button.go { background: #D73C03; color: #fff; border-color: #D73C03; }
 .hint-pins { font-size: 14px; color: #626573; }
-@media (max-width: 900px) { .gate-staff { grid-template-columns: 1fr; } .gate-hero { padding: 28px; } .gate-hero h1 { font-size: 30px; } }
+@media (max-width: 900px) { .gate-flow { padding: 32px 20px 40px; } .gate-panel { padding: 22px; } .gate-photo::after { background: linear-gradient(180deg, rgba(10, 12, 16, .74) 0%, rgba(10, 12, 16, .68) 48%, rgba(10, 12, 16, .95) 100%); } }
 
 /* ------------------------------------------------ floor plan */
 .floor-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
@@ -210,12 +215,13 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .gnav { display: flex; gap: 4px; margin-inline-start: 18px; flex: 1; }
 .gnav a { padding: 8px 14px; border-radius: 99px; font-weight: 700; cursor: pointer; color: var(--ink); } .gnav a.on { background: var(--nav); color: #fff; }
 .basket-btn { position: relative; }
-.hero { background: linear-gradient(120deg, #252A35 0%, #393E4B 60%, #D73C03 140%); color: #fff; padding: 38px 24px 30px; }
-.hero-in { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-.hero h1 { color: #fff; font-size: 40px; line-height: 1.05; } .hero p { color: #DDDDE4; margin-top: 8px; font-size: 16px; }
+.hero { position: relative; color: #fff; padding: 0; overflow: hidden; background: #14171E; }
+.hero::before { content: ""; position: absolute; inset: 0; background: #14171E url("img/restaurant/north-end.jpg") center 58% / cover no-repeat; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(12, 14, 18, .9) 0%, rgba(12, 14, 18, .74) 52%, rgba(12, 14, 18, .42) 100%); }
+.hero-in { position: relative; z-index: 2; max-width: 1200px; min-height: 280px; margin: 0 auto; padding: 64px 24px 58px; display: flex; flex-direction: column; justify-content: center; }
+.hero h1 { color: #fff; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.05; max-width: 22ch; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); } .hero p { color: #EDEDF2; margin-top: 10px; font-size: 16px; max-width: 54ch; text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
 .hero .chips2 { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.hero .chips2 span { background: #ffffff1f; padding: 6px 14px; border-radius: 99px; font-weight: 650; font-size: 13.5px; }
-.hero svg { width: 100%; max-width: 360px; justify-self: end; }
+.hero .chips2 span { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .28); padding: 7px 14px; border-radius: 99px; font-weight: 650; font-size: 14px; }
 .gwrap { max-width: 1200px; margin: 0 auto; padding: 20px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
 .gcats { position: sticky; top: 59px; z-index: 30; background: var(--page-bg); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; margin-bottom: 6px; }
 .gcats button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 8px 16px; font-weight: 700; cursor: pointer; } .gcats button.on { background: var(--nav); color: #fff; border-color: var(--nav); }
@@ -233,7 +239,7 @@ html.dark .cl .st.fired { background: #5B2A15; color: #FFDBCC; } html.dark .cl .
 .steps div { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); } .steps i { display: block; height: 8px; border-radius: 99px; background: var(--head); margin-bottom: 6px; } .steps .on { color: var(--ink); } .steps .on i { background: var(--accent); }
 .track-card { max-width: 640px; margin: 24px auto; }
 .stars { display: inline-flex; gap: 4px; } .stars button { border: 0; background: transparent; cursor: pointer; color: #C9CAD3; padding: 2px; } .stars button.on { color: #FFB020; }
-@media (max-width: 980px) { .gwrap { grid-template-columns: minmax(0, 1fr); } .hero-in { grid-template-columns: 1fr; } .hero svg { display: none; } .basket { position: static; } .pos { grid-template-columns: 1fr; } .check { position: static; max-height: none; } .hero-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; overflow-x: auto; } .side h6 { display: none; } }
+@media (max-width: 980px) { .gwrap { grid-template-columns: minmax(0, 1fr); } .hero-in { padding: 36px 20px 34px; } .basket { position: static; } .pos { grid-template-columns: 1fr; } .check { position: static; max-height: none; } .hero-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; overflow-x: auto; } .side h6 { display: none; } }
 @media (max-width: 640px) { .main { padding: 14px; } .areas { grid-template-columns: 1fr; } .tbar .clock, .who span { display: none; } }
 
 .tbar a, .side a, .gbar a, .ttabs a { text-decoration: none; }

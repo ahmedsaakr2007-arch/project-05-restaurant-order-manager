@@ -46,15 +46,18 @@
     var g = K.$('#gate'); K.clear(g); g.hidden = false; K.$('#portal').hidden = true;
     var staff = [], pick = null, pin = '';
     var panel = h('div', {class: 'gate-panel'});
-    var hero = h('div', {class: 'gate-hero'},
-      h('div', null, h('span', {class: 'brandmark'}, EM.mark(26), 'Ember'),
-        h('h1', null, 'Run the whole restaurant from one screen'),
-        h('p', null, 'Floor plan, orders, kitchen display, bookings, stock and sales reports. Pick your name and enter your PIN to clock in.')),
-      h('div', {class: 'gate-guest'},
-        h('button', {class: 'btn primary', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('menu'); EM.start(); }}, K.icon('bag', 16), 'Order food online'),
-        h('button', {class: 'btn ghost', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('reserve'); EM.start(); }}, K.icon('calendar', 16), 'Book a table')),
-      h('p', {class: 'demo-note'}, 'This is a demonstration build with sample data. The menu, the orders and the bookings are all examples.'));
-    g.appendChild(h('div', {class: 'gate-staff'}, hero, panel));
+    g.appendChild(h('div', {class: 'gate-staff'},
+      h('div', {class: 'gate-photo'}),
+      h('div', {class: 'gate-flow'},
+        h('div', {class: 'gate-intro'},
+          h('span', {class: 'brandmark'}, EM.mark(26), 'Ember'),
+          h('h1', null, 'Run the whole restaurant from one screen'),
+          h('p', null, 'Floor plan, orders, kitchen display, bookings, stock and sales reports. Pick your name and enter your PIN to clock in.')),
+        panel,
+        h('div', {class: 'gate-guest'},
+          h('button', {class: 'btn primary', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('menu'); EM.start(); }}, K.icon('bag', 16), 'Order food online'),
+          h('button', {class: 'btn ghost', onclick: function () { EM.setSession({role: 'guest', name: 'Guest'}); EM.go('reserve'); EM.start(); }}, K.icon('calendar', 16), 'Book a table')),
+        h('p', {class: 'demo-note on-photo'}, 'This is a demonstration build with sample data. The menu, the orders and the bookings are all examples.'))));
     function drawPeople() {
       K.clear(panel);
       panel.appendChild(h('div', null, h('h2', null, 'Who is working?'), h('p', {class: 'muted'}, 'Tap your name, then type your 4 digit PIN.')));

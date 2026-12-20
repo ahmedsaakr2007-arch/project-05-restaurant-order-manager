@@ -73,9 +73,9 @@
     var data = null, cat = 0, side = h('aside', {class: 'basket'}), list = h('div');
     root.className = 'main full';
     var hero = h('section', {class: 'hero'}, h('div', {class: 'hero-in'},
-      h('div', null, h('h1', null, 'Fire-grilled favourites, ready when you are'), h('p', null, 'Order for pick-up in 15 minutes or more, or scan the code on your table and we bring it over.'),
-        h('div', {class: 'chips2'}, h('span', null, 'Open 12:00 to 23:00'), h('span', null, 'Happy hour 16:00 to 18:00, drinks 20% off'), h('span', null, 'Minimum order 8.00'), h('span', null, 'Earn points on every order'))),
-      h('svg', {viewBox: '0 0 360 200', html: '<circle cx="280" cy="100" r="86" fill="#FF4C00"/><circle cx="280" cy="100" r="62" fill="#252A35"/><circle cx="280" cy="100" r="46" fill="#F8F9FC"/><path d="M60 150c60-70 90-70 150-10" stroke="#FF9367" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M40 120c70-90 110-90 170-20" stroke="#1D68B5" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>'})));
+      h('h1', null, 'Fire-grilled favourites, ready when you are'),
+      h('p', null, 'Order for pick-up in 15 minutes or more, or scan the code on your table and we bring it over.'),
+      h('div', {class: 'chips2'}, h('span', null, 'Open 12:00 to 23:00'), h('span', null, 'Happy hour 16:00 to 18:00, drinks 20% off'), h('span', null, 'Minimum order 8.00'), h('span', null, 'Earn points on every order'))));
     var wrap = h('div', {class: 'gwrap'}, h('div', null, h('div', {class: 'gcats', id: 'gcats'}), list), side);
     root.appendChild(hero); root.appendChild(wrap);
     function drawBasket() {
