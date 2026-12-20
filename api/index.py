@@ -97,6 +97,12 @@ def _allow_write(environ) -> bool:
 SEED_DB = os.path.join(BASE, "seed.db")
 
 
+# Bump this whenever the sample data changes. The writable database lives in the
+# host's temporary folder, which can outlive a deployment, so without a stamp a
+# new build would keep serving the previous data.
+DATA_VERSION = "egp-1"
+
+
 def _prepare_db():
     """Give the app a database before it asks for one.
 
@@ -106,13 +112,32 @@ def _prepare_db():
     itself when no bundled file is there, so nothing breaks without it.
     """
     target = os.environ.get("APP_DB") or "/tmp/app.db"
-    if os.path.exists(target) or not os.path.exists(SEED_DB):
-        return target
+    stamp = target + ".version"
+    try:
+        with open(stamp, encoding="utf-8") as fh:
+            if fh.read().strip() == DATA_VERSION and os.path.exists(target):
+                return target
+    except OSError:
+        pass
+    if os.path.exists(target):
+        try:
+            os.remove(target)
+        except OSError:
+            pass
     folder = os.path.dirname(target)
     if folder:
-        os.makedirs(folder, exist_ok=True)
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError:
+            pass
+    if os.path.exists(SEED_DB):
+        try:
+            shutil.copyfile(SEED_DB, target)
+        except OSError:
+            pass
     try:
-        shutil.copyfile(SEED_DB, target)
+        with open(stamp, "w", encoding="utf-8") as fh:
+            fh.write(DATA_VERSION)
     except OSError:
         pass
     return target
@@ -227,5 +252,3 @@ def application(environ, start_response):
         data = fh.read()
     return _send(start_response, "200 OK", data, ctype)
 
-# Deploy marker: the bundled seed database is copied per instance at cold start.
-DATA_MARK = "egp-1"
