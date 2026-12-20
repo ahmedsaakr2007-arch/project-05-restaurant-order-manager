@@ -485,7 +485,9 @@ body.ovl-on { overflow: hidden; }
 .drawer-h { display: flex; align-items: center; gap: 10px; padding: 18px; border-bottom: 1px solid var(--line); }
 .drawer-h h3 { flex: 1 1 auto; margin: 0; font-size: 17px; }
 .drawer-b { padding: 16px 18px; overflow: auto; }
-.drawer-f { padding: 16px 18px; border-top: 1px solid var(--line); }
+.drawer-f { padding: 16px 18px; border-top: 1px solid var(--line); overflow: hidden; }
+.drawer > * { min-width: 0; }
+.drawer-f .demo-note { margin: 10px 0 0; overflow-wrap: anywhere; }
 
 .checkout { display: flex; flex-direction: column; width: min(1060px, 100%); max-height: 92vh; overflow: hidden; border-radius: 20px; background: var(--page-bg); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
 .co-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 22px 26px 10px; }

@@ -23,7 +23,11 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-os.environ.setdefault("APP_DB", "/tmp/app.db")
+# The writable database is named after the deployment, so a new deploy always
+# starts on a fresh file: a warm instance from the previous deploy cannot keep
+# serving its old copy.
+_DEPLOY = (os.environ.get("VERCEL_GIT_COMMIT_SHA") or os.environ.get("VERCEL_DEPLOYMENT_ID") or "local")[:12]
+os.environ.setdefault("APP_DB", "/tmp/app-%s.db" % _DEPLOY)
 
 from logic.exceptions import ValidationError  # noqa: E402
 from ui.api import build_routes              # noqa: E402
