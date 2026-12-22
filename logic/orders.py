@@ -574,10 +574,10 @@ class OrdersMixin(Core):
                 self.apply_promo(oid, promo)
             t = self.totals(oid)
             if t["subtotal"] < ONLINE_MIN:
-                raise ValidationError("The minimum online order is " + money(ONLINE_MIN))
+                raise ValidationError("The minimum online order is E£ " + f"{ONLINE_MIN:,.0f}")
             self.send(oid)
             self.pay(oid, method if method in ("card", "wallet") else "card", None, 0, None)
-        except ValidationError:
+        except Exception:
             self.db.run("DELETE FROM orders WHERE id = ? AND status IN ('open','sent','served')", (oid,))
             raise
         return self.order_status(self.order_row(oid)["code"])
