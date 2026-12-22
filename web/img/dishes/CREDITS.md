@@ -56,8 +56,27 @@ Every dish on the menu now carries a real photograph. These five were found in a
 Two dishes had nothing honest on Pixabay, so they come from Wikimedia Commons under CC BY-SA, which requires the attribution below wherever the photographs are shown:
 
 - `basbousa.jpg` - Basbousa - "Basboussa - harisa - بسبوسة photo2" by Sami Mlouhi, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Basboussa_-_harisa_-_%D8%A8%D8%B3%D8%A8%D9%88%D8%B3%D8%A9_photo2.jpg , licence https://creativecommons.org/licenses/by-sa/4.0/
-- `cheese-sambousek.jpg` - Cheese Sambousek - "Sambousek (4009290205)" by Charles Haynes, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Sambousek_(4009290205).jpg , licence https://creativecommons.org/licenses/by-sa/2.0/
+- `cheese-sambousek.jpg` - Cheese Sambousek - "Baked Pastries with Cheese and Seeds Close-Up" by Anthony Rahayel, Pexels License (free for commercial use, no attribution required; credited here anyway), https://www.pexels.com/photo/32592736/ - the pastry is broken open so the cheese inside is the subject of the picture.
 
 Note on honesty: the Blue Lagoon picture is a blue lemonade-style mocktail, not a glass of this restaurant's drink. The sambousek picture shows the pastry pocket but the cheese filling is not visible. The basbousa picture shows the semolina cake with syrup and pistachio, which is what the dish is called. Each was checked by eye before use.
 
 If a dish ever loses its photograph, its card falls back to the dish name set in the site's own type on the warm accent ground, the same size as the photographs.
+
+## Section photographs: `web/img/bands/`
+
+Each of the ten menu sections opens on its own photograph, kept in `web/img/bands/`. None of these is a dish photograph and none of them is repeated, so every picture on the menu page appears exactly once.
+
+| File | Section | Page | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `starters.jpg` | Starters | https://pixabay.com/photos/vegan-3568298/ | AquaSpiritLens | Pixabay Content License |
+| `salads.jpg` | Salads | https://pixabay.com/photos/salad-2756467/ | silviarita | Pixabay Content License |
+| `grill.jpg` | Grill | https://pixabay.com/photos/meat-123668/ | LoboStudioHamburg | Pixabay Content License |
+| `burgers.jpg` | Burgers | https://pixabay.com/photos/burgers-7323689/ | 2SIF | Pixabay Content License |
+| `pasta.jpg` | Pasta | https://pixabay.com/photos/spaghetti-6639970/ | ayindeabdulmajeed44 | Pixabay Content License |
+| `sides.jpg` | Sides | https://pixabay.com/photos/french-fries-1846083/ | Pexels | Pixabay Content License |
+| `desserts.jpg` | Desserts | https://pixabay.com/photos/food-5158702/ | luckyhand2010 | Pixabay Content License |
+| `soft-drinks.jpg` | Soft drinks | https://pixabay.com/photos/refreshment-2741251/ | Lernestorod | Pixabay Content License |
+| `coffee-tea.jpg` | Coffee and tea | https://pixabay.com/photos/coffee-4618705/ | 13758299 | Pixabay Content License |
+| `mocktails.jpg` | Mocktails | https://pixabay.com/photos/alcohol-1853327/ | Pexels | Pixabay Content License |
+
+`mocktails.jpg` is a red iced drink with lemon and a straw, shot for the Mocktails band. Every picture above is a real photograph of the food or the drink it stands for, cropped to 16:9 for the band and served from the repo, never hotlinked.

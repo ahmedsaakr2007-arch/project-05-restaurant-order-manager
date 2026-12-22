@@ -43,9 +43,16 @@
   EM.GUEST_NAV = [['menu', 'utensils', 'Menu'], ['reserve', 'calendar', 'Book a table'], ['track', 'clock', 'Track my order']];
 
   function dishSlug(name) { return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function fadeIn(img) {
+    img.className += ' picfade';
+    function show() { img.classList.add('in'); }
+    if (img.complete && img.naturalWidth) show();
+    img.addEventListener('load', show);
+    return img;
+  }
   function dishPic(it) {
     var box = h('div', {class: 'gc-pic'});
-    var img = h('img', {src: 'img/dishes/' + dishSlug(it.name) + '.jpg', alt: it.name, loading: 'lazy', decoding: 'async'});
+    var img = fadeIn(h('img', {src: 'img/dishes/' + dishSlug(it.name) + '.jpg', alt: it.name, width: '800', height: '600', loading: 'lazy', decoding: 'async'}));
     img.addEventListener('error', function () {
       img.remove();
       box.classList.add('type');
@@ -408,7 +415,7 @@
        blocked, throws, or frames are throttled, the base stylesheet still shows
        every element: the animation only ever adds the fade. */
     reveal();
-    document.documentElement.classList.add('m-armed');
+    document.documentElement.classList.add('m-armed', 'img-armed');
     frame();
     window.addEventListener('scroll', onScroll, {passive: true});
     window.addEventListener('resize', onScroll, {passive: true});
@@ -458,7 +465,7 @@
     var foot = h('footer', {class: 'gfoot'},
       h('div', {class: 'gfoot-col'}, h('b', null, 'Ember'), h('p', null, 'A demonstration restaurant build. Every dish, price and table in it is made up.')),
       h('div', {class: 'gfoot-col'}, h('b', null, 'Hours'), h('p', null, 'Kitchen 12:00 to 23:00, every day. Drinks 20% off 16:00 to 18:00.')),
-      h('div', {class: 'gfoot-col'}, h('b', null, 'Photographs'), h('p', null, 'Pixabay and Wikimedia Commons, each credited on its own page in ',
+      h('div', {class: 'gfoot-col'}, h('b', null, 'Photographs'), h('p', null, 'Pixabay, Pexels and Wikimedia Commons, each credited on its own page in ',
         h('a', {href: 'https://github.com/ahmedsaakr2007-arch/project-05-restaurant-order-manager/blob/main/web/img/dishes/CREDITS.md', target: '_blank', rel: 'noopener'}, 'CREDITS.md'), '.')));
 
     root.appendChild(hero); root.appendChild(tools); root.appendChild(wrap); root.appendChild(foot); root.appendChild(mbar);
@@ -493,7 +500,7 @@
       return items;
     }
 
-    function card(it, feature) {
+    function card(it) {
       var quick = !it.groups.some(function (g) { return g.required; });
       var add = h('button', {class: 'gc-add', type: 'button', 'aria-label': 'Add ' + it.name + ' to basket', onclick: function (e) {
         e.stopPropagation();
@@ -502,41 +509,46 @@
         addLine({item_id: it.id, name: it.name, price: it.price, modPrice: 0, qty: 1, mods: [], modNames: [], note: ''});
         K.toast('Added ' + it.name);
       }}, K.icon('plus', 18));
+      var badges = h('div', {class: 'gc-badges'}, tagList(it),
+        it.available && it.portions < 8 ? h('span', {class: 'gtag low'}, 'Only ' + it.portions + ' left') : null);
       var open = h('button', {class: 'gc-open', type: 'button', 'aria-label': it.name + ', ' + EM.money(it.price), onclick: function () {
         if (!it.available) { K.toast(it.name + ' is sold out today', 'error'); return; }
         openItem(it, drawPanel);
       }},
         dishPic(it),
+        badges,
         h('div', {class: 'gc-txt'},
           h('h4', null, it.name),
           h('p', null, it.description),
-          h('div', {class: 'gc-meta'}, tagList(it), it.calories ? h('span', {class: 'gmeta'}, it.calories + ' kcal') : null,
-            it.available && it.portions < 8 ? h('span', {class: 'gmeta low'}, 'Only ' + it.portions + ' left') : null),
-          h('div', {class: 'gc-foot'}, h('b', {class: 'gc-price'}, EM.money(it.price)))));
-      return h('article', {class: 'gc gflow-rise' + (feature ? ' gc-feature' : '') + (it.available ? '' : ' out')},
+          it.calories ? h('span', {class: 'gc-kcal'}, it.calories + ' kcal') : null),
+        h('div', {class: 'gc-foot'}, h('b', {class: 'gc-price'}, EM.money(it.price))));
+      return h('article', {class: 'gc gflow-rise' + (it.available ? '' : ' out')},
         open,
         it.available ? add : h('span', {class: 'gc-sold'}, 'Sold out'));
     }
 
-    /* Each section opens on its own photograph: the name is set inside the
-       picture, the picture fades into the page, and the dishes ride up over its
-       lower edge so nothing stops at a hard boundary. */
+    /* Each section opens on a photograph that belongs to that section alone: the
+       name is set inside the picture, the picture fades into the page, and the
+       dishes ride up over its lower edge so nothing stops at a hard boundary. */
     var BAND = {
-      Starters: 'img/dishes/crispy-falafel.jpg', Salads: 'img/dishes/fattoush.jpg',
-      Grill: 'img/dishes/mixed-grill-platter.jpg', Burgers: 'img/dishes/ember-classic-burger.jpg',
-      Pasta: 'img/dishes/seafood-linguine.jpg', Sides: 'img/dishes/skin-on-fries.jpg',
-      Desserts: 'img/dishes/basbousa.jpg', 'Soft drinks': 'img/dishes/cola.jpg',
-      'Coffee and tea': 'img/dishes/cappuccino.jpg', Mocktails: 'img/dishes/strawberry-mojito.jpg'
+      Starters: 'img/bands/starters.jpg', Salads: 'img/bands/salads.jpg',
+      Grill: 'img/bands/grill.jpg', Burgers: 'img/bands/burgers.jpg',
+      Pasta: 'img/bands/pasta.jpg', Sides: 'img/bands/sides.jpg',
+      Desserts: 'img/bands/desserts.jpg', 'Soft drinks': 'img/bands/soft-drinks.jpg',
+      'Coffee and tea': 'img/bands/coffee-tea.jpg', Mocktails: 'img/bands/mocktails.jpg'
     };
+    function bandPic(src) {
+      return fadeIn(h('img', {class: 'gsec-band-img', 'data-drift': 'band', src: src, alt: '', width: '1600', height: '900', decoding: 'async'}));
+    }
     function sectionEl(title, items, id) {
       var band = BAND[title] || 'img/restaurant/hero-grill.jpg';
       return h('section', {class: 'gsec gflow-sec', id: id},
         h('div', {class: 'gsec-band'},
-          h('div', {class: 'gsec-band-img', 'data-drift': 'band', style: {backgroundImage: 'url("' + band + '")'}}),
+          bandPic(band),
           h('div', {class: 'gsec-band-in'},
             h('h3', {class: 'gflow-lines'}, title),
             h('span', {class: 'gsec-n'}, items.length + (items.length === 1 ? ' dish' : ' dishes')))),
-        h('div', {class: 'ggrid'}, items.map(function (it, i) { return card(it, i === 0 && items.length > 2); })));
+        h('div', {class: 'ggrid'}, items.map(function (it) { return card(it); })));
     }
 
     function drawList() {
