@@ -345,10 +345,79 @@
     });
 
     ovl.back.appendChild(h('div', {class: 'checkout', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Checkout'},
-      h('div', {class: 'co-h'}, h('div', null, h('p', {class: 'eyebrow'}, 'Checkout'), h('h2', null, 'Finish your order')), h('button', {class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: function () { ovl.close(); }}, K.icon('x', 20))),
+      h('div', {class: 'co-h'}, h('div', {class: 'co-h-in'}, h('p', {class: 'eyebrow'}, 'Checkout'), h('h2', null, 'Finish your order')), h('button', {class: 'icon-btn co-x', type: 'button', 'aria-label': 'Close', onclick: function () { ovl.close(); }}, K.icon('x', 20))),
       h('div', {class: 'co-grid'}, h('div', {class: 'co-main'}, stepsBar, pane, h('div', {class: 'co-actions'}, back, next)), rail)));
     draw();
     refreshQuote();
+  }
+
+
+  /* Motion: elements rise as they arrive, headings come in word by word, and the
+     photographs drift a little against the scroll. All of it off for anyone who
+     asked their system for reduced motion. */
+  var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function splitWords(el) {
+    var text = (el.textContent || '').trim();
+    if (!text || REDUCE) return;
+    el.textContent = '';
+    text.split(/\s+/).forEach(function (w, i) {
+      var span = h('span', {class: 'gw'}, w);
+      span.style.transitionDelay = Math.min(i * 55, 440) + 'ms';
+      el.appendChild(span);
+      el.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function wireMotion(root) {
+    if (REDUCE || !window.requestAnimationFrame) { root.classList.add('no-motion'); return; }
+    Array.prototype.forEach.call(root.querySelectorAll('.gflow-lines'), splitWords);
+    var items = Array.prototype.slice.call(root.querySelectorAll('.gflow-rise, .gflow-lines'));
+    items.forEach(function (el, i) {
+      if (el.classList.contains('gflow-rise')) el.style.transitionDelay = (i % 3) * 70 + 'ms';
+    });
+    var drift = root.querySelectorAll('[data-drift]'), ticking = false;
+    function vh() { return window.innerHeight || document.documentElement.clientHeight || 800; }
+    function onScreen(el) {
+      var r = el.getBoundingClientRect();
+      return r.bottom > -80 && r.top < vh() * 0.9;
+    }
+    function reveal() {
+      items = items.filter(function (el) {
+        if (!onScreen(el)) return true;
+        el.classList.add('in');
+        return false;
+      });
+    }
+    function driftFrame() {
+      var h = vh();
+      Array.prototype.forEach.call(drift, function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -240 || r.top > h + 240) return;
+        var p = (r.top + r.height / 2 - h / 2) / h;
+        var hero = el.getAttribute('data-drift') === 'hero';
+        var shift = hero ? 0 : (p * -34).toFixed(1);
+        var scale = hero ? (1.08 + p * 0.05).toFixed(3) : (1.06 + Math.abs(p) * 0.02).toFixed(3);
+        el.style.transform = 'translate3d(0,' + shift + 'px,0) scale(' + scale + ')';
+      });
+    }
+    function frame() { ticking = false; reveal(); driftFrame(); }
+    function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(frame); }
+    /* Everything already on screen is revealed before the animation is armed, so
+       arming can never hide something the visitor is looking at. If the script is
+       blocked, throws, or frames are throttled, the base stylesheet still shows
+       every element: the animation only ever adds the fade. */
+    reveal();
+    document.documentElement.classList.add('m-armed');
+    frame();
+    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('resize', onScroll, {passive: true});
+    window.addEventListener('load', onScroll);
+    window.addEventListener('hashchange', onScroll);
+    window.addEventListener('pageshow', onScroll);
+    document.addEventListener('visibilitychange', onScroll);
+    setTimeout(onScroll, 600);
+    setTimeout(onScroll, 1500);
   }
 
   /* -------------------------------------------------------------------- menu */
@@ -364,7 +433,8 @@
     var countOut = h('span', {class: 'gcount'});
 
     var hour = cairoHour(), openNow = hour >= OPEN_FROM && hour < OPEN_TO;
-    var hero = h('section', {class: 'ghero'},
+    var hero = h('section', {class: 'ghero gflow-hero'},
+      h('div', {class: 'ghero-photo', 'data-drift': 'hero'}),
       h('div', {class: 'ghero-in'},
         h('p', {class: 'eyebrow'}, 'Charcoal grill · Cairo'),
         h('h1', null, 'Fire-grilled favourites, ready when you are'),
@@ -376,8 +446,7 @@
           h('li', null, h('b', {class: openNow ? 'live' : ''}, openNow ? 'Open now' : 'Closed'), h('span', null, openNow ? 'until 23:00' : 'opens 12:00')),
           h('li', null, h('b', null, '15 min'), h('span', null, 'pick-up')),
           h('li', null, h('b', null, EM.money(MIN_ORDER)), h('span', null, 'minimum order')),
-          h('li', null, h('b', null, '20% off'), h('span', null, 'drinks 16:00 to 18:00')))),
-      h('div', {class: 'ghero-photo'}));
+          h('li', null, h('b', null, '20% off'), h('span', null, 'drinks 16:00 to 18:00')))));
 
     var tools = h('div', {class: 'gtools', id: 'gmenu-top'},
       h('div', {class: 'gtools-row'},
@@ -424,7 +493,7 @@
       return items;
     }
 
-    function card(it) {
+    function card(it, feature) {
       var quick = !it.groups.some(function (g) { return g.required; });
       var add = h('button', {class: 'gc-add', type: 'button', 'aria-label': 'Add ' + it.name + ' to basket', onclick: function (e) {
         e.stopPropagation();
@@ -444,15 +513,30 @@
           h('div', {class: 'gc-meta'}, tagList(it), it.calories ? h('span', {class: 'gmeta'}, it.calories + ' kcal') : null,
             it.available && it.portions < 8 ? h('span', {class: 'gmeta low'}, 'Only ' + it.portions + ' left') : null),
           h('div', {class: 'gc-foot'}, h('b', {class: 'gc-price'}, EM.money(it.price)))));
-      return h('article', {class: 'gc' + (it.available ? '' : ' out')},
+      return h('article', {class: 'gc gflow-rise' + (feature ? ' gc-feature' : '') + (it.available ? '' : ' out')},
         open,
         it.available ? add : h('span', {class: 'gc-sold'}, 'Sold out'));
     }
 
+    /* Each section opens on its own photograph: the name is set inside the
+       picture, the picture fades into the page, and the dishes ride up over its
+       lower edge so nothing stops at a hard boundary. */
+    var BAND = {
+      Starters: 'img/dishes/crispy-falafel.jpg', Salads: 'img/dishes/fattoush.jpg',
+      Grill: 'img/dishes/mixed-grill-platter.jpg', Burgers: 'img/dishes/ember-classic-burger.jpg',
+      Pasta: 'img/dishes/seafood-linguine.jpg', Sides: 'img/dishes/skin-on-fries.jpg',
+      Desserts: 'img/dishes/basbousa.jpg', 'Soft drinks': 'img/dishes/cola.jpg',
+      'Coffee and tea': 'img/dishes/cappuccino.jpg', Mocktails: 'img/dishes/strawberry-mojito.jpg'
+    };
     function sectionEl(title, items, id) {
-      return h('section', {class: 'gsec', id: id},
-        h('div', {class: 'gsec-h'}, h('h3', null, title), h('span', {class: 'gsec-n'}, items.length + (items.length === 1 ? ' dish' : ' dishes'))),
-        h('div', {class: 'ggrid'}, items.map(card)));
+      var band = BAND[title] || 'img/restaurant/hero-grill.jpg';
+      return h('section', {class: 'gsec gflow-sec', id: id},
+        h('div', {class: 'gsec-band'},
+          h('div', {class: 'gsec-band-img', 'data-drift': 'band', style: {backgroundImage: 'url("' + band + '")'}}),
+          h('div', {class: 'gsec-band-in'},
+            h('h3', {class: 'gflow-lines'}, title),
+            h('span', {class: 'gsec-n'}, items.length + (items.length === 1 ? ' dish' : ' dishes')))),
+        h('div', {class: 'ggrid'}, items.map(function (it, i) { return card(it, i === 0 && items.length > 2); })));
     }
 
     function drawList() {
@@ -478,6 +562,7 @@
         if (!inCat.length) return;
         list.appendChild(sectionEl(c.name, inCat, 'sec' + c.id));
       });
+      wireMotion(list);
     }
 
     function drawChips() {
@@ -517,7 +602,7 @@
       var byId = {};
       d.categories.forEach(function (c) { byId[c.id] = c.name; });
       d.items.forEach(function (it) { it.section = byId[it.category_id] || 'Menu'; });
-      drawChips(); drawList(); drawPanel();
+      drawChips(); drawList(); drawPanel(); wireMotion(root);
     }).catch(K.fail);
   };
 
@@ -563,9 +648,13 @@
 
     var demoBtn = K.btn('Start a demo order', 'ghost', function () { startDemo(demoBtn); }, 'play');
     drawPreview();
+    root.appendChild(h('div', {class: 'gband gband-track'},
+      h('div', {class: 'gband-in'},
+        h('p', {class: 'eyebrow'}, 'Track my order'),
+        h('h1', null, 'Where is my food?'),
+        h('p', {class: 'gband-sub'}, 'The code is printed on your receipt. No receipt handy? Start a demo order and watch the kitchen work.'))));
     root.appendChild(h('div', {class: 'gtrack'},
-      h('div', {class: 'gtrack-head'}, h('p', {class: 'eyebrow'}, 'Track my order'), h('h2', null, 'Where is my food?'),
-        h('p', {class: 'muted'}, 'The code is printed on your receipt. No receipt handy? Start a demo order and watch the kitchen work.')),
+      h('div', {class: 'gtrack-head'}, null),
       h('div', {class: 'gtrack-card'},
         h('div', {class: 'gtrack-form'}, h('label', {class: 'gsearch-wrap'}, K.icon('receipt', 17), inp),
           K.btn('Show order', 'primary', function () { EM.go('track', inp.value.trim()); })),
@@ -661,11 +750,13 @@
     }
     dateIn.addEventListener('change', function () { day = dateIn.value; loadSlots(); });
 
+    root.appendChild(h('div', {class: 'gband gband-book'},
+      h('div', {class: 'gband-in'},
+        h('p', {class: 'eyebrow'}, 'Book a table'),
+        h('h1', null, 'We keep your table for 15 minutes'),
+        h('p', {class: 'gband-sub'}, 'Parties from 1 to 20. Tables from 12:00, last seating 22:00, kitchen open until 23:00.'))));
     root.appendChild(h('div', {class: 'greserve'},
       h('div', {class: 'greserve-form'},
-        h('p', {class: 'eyebrow'}, 'Book a table'),
-        h('h2', null, 'We keep your table for 15 minutes'),
-        h('p', {class: 'muted'}, 'Parties from 1 to 20. Tables from 12:00, last seating 22:00, kitchen open until 23:00.'),
         h('div', {class: 'gfield'}, h('span', null, 'Guests'), partyRow),
         h('label', {class: 'gfield'}, h('span', null, 'Date'), dateIn),
         h('div', {class: 'gfield'}, h('span', null, 'Time, Cairo clock'), slots),
