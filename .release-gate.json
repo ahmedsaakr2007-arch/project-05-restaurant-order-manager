@@ -1,0 +1,30 @@
+{
+  "runtime": "python",
+  "url": "https://ember-psi-six.vercel.app",
+  "entrypoint": "api.index",
+  "install": [
+    "python3 -m pip install --quiet -r requirements.txt"
+  ],
+  "env": {
+    "APP_DB": "{tmp}/app.db"
+  },
+  "forbid": [
+    "instance/",
+    ".env"
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "contains": [
+        "<title>Ember"
+      ]
+    },
+    {
+      "path": "/api/menu",
+      "html": false,
+      "contains": [
+        "\"categories\""
+      ]
+    }
+  ]
+}
