@@ -10,14 +10,14 @@ from __future__ import annotations
 import os
 import sys
 
-from data.database import Database
+from data.database import Database, remote_database
 from data.seed import seed
 from logic.hub import EmberHub
 
 
 def get_hub() -> EmberHub:
     db = Database()
-    if not os.path.exists(db.path):
+    if not remote_database() and not os.path.exists(db.path):
         print("Empty database - loading sample data (about 20 seconds) ...")
         seed(db.path)
     db.connect()

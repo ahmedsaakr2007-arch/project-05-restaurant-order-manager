@@ -135,6 +135,14 @@ def _prepare_db():
     itself when no bundled file is there, so nothing breaks without it.
     """
     target = os.environ.get("APP_DB") or "/tmp/app.db"
+    try:
+        import store
+        if store.enabled():
+            # The shared database already holds the demo data; there is no local
+            # file to copy and nothing to seed.
+            return target
+    except Exception:
+        pass
     stamp = target + ".version"
     try:
         with open(stamp, encoding="utf-8") as fh:
