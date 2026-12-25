@@ -50,3 +50,23 @@ and the GatePass review `turso-check-1798160309`.
 That a record survives a **new deployment**. The row lives in Turso, outside the
 deployment, so any instance reads it, but that has not been observed with a fresh
 build. It waits for the first deployment that gets through the queue.
+
+## Two visitor rows left in Ember on purpose (2026-12-25)
+
+Written by the Instinct agent walking Ember's guest flow, kept rather than deleted,
+and named so nobody later mistakes them for real data:
+
+- **reservation 54 / customer 74**, guest name "Persistence check (demo)", 27 Dec 19:30,
+  party of 2. Created without saving the visitor cookie, so it belongs to an
+  anonymous visitor id and cannot be read back by the agent that wrote it.
+- **reservation 55 / customer 75**, guest name "Deploy check (demo)", 27 Dec 19:30,
+  party of 2. Created inside a signed-in staff session, so it is readable with that
+  session's cookie.
+
+Row 55 is the record for the deployment-survival proof this document calls unproven:
+it was written before the Ember build that carries the schema guard, and it is read
+back afterwards with the same cookie. If it is missing after that deploy, the guard
+is eating visitor data and every other deploy stops.
+
+Both are visible only to the visitor that created them; they do not appear in
+another visitor's session and they are not part of the demo's fictional data.
