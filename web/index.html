@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ember - Restaurant order manager</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23FF4C00'/%3E%3Cpath d='M16 5c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 2 2 3 1-1-2-1-4 0-6z' fill='%23252A35'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="/kit.css">
+<link rel="stylesheet" href="/theme.css">
 <script>(function(){try{var m=localStorage.getItem('app_theme')||'system';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
 </head>
 <body>
@@ -15,14 +15,20 @@
 <div id="portal" hidden>
   <header class="tbar no-print" id="tbar"></header>
   <div id="shell"><main id="main" class="main"></main></div>
+  <footer class="ftr no-print" id="ftr">
+    <span><b>Ember</b> &middot; restaurant order manager</span>
+    <span class="muted">Demo: every dish, table, check and guest here is invented, and nothing you do is sent to anyone.</span>
+    <nav aria-label="Footer"><a href="/menu">Menu</a><a href="/reserve">Book a table</a><a href="/track">Track my order</a><a href="/staff">Staff sign in</a></nav>
+  </footer>
+  <noscript><p style="padding:18px 28px;color:var(--muted)">This demo is a JavaScript app: the screens are drawn in the browser. Turn JavaScript on to use it. The footer links still work.</p></noscript>
 </div>
-<script src="i18n-data.js"></script>
-<script src="i18n.js"></script>
-<script src="kit.js"></script>
-<script src="app-scene.js"></script>
-<script src="app-guest.js"></script>
-<script src="app.js"></script>
-<script src="app-staff.js"></script>
-<script src="app-boot.js"></script>
+<script src="/i18n-data.js?v=20261225a"></script>
+<script src="/i18n.js?v=20261225a"></script>
+<script src="/kit.js?v=20261225a"></script>
+<script src="/app-scene.js?v=20261225a"></script>
+<script src="/app-guest.js?v=20261225a"></script>
+<script src="/app.js?v=20261225a"></script>
+<script src="/app-staff.js?v=20261225a"></script>
+<script src="/app-boot.js?v=20261225a"></script>
 </body>
 </html>

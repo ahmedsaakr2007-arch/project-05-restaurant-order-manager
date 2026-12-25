@@ -308,8 +308,20 @@ class BackMixin(FloorMixin):
     def dashboard(self) -> dict[str, Any]:
         today = self.today()
         last = (self.now() - timedelta(days=7)).strftime("%Y-%m-%d")
-        sales = lambda d: money(sum(self.totals(int(o["id"]))["total"] for o in self.db.rows("SELECT id FROM orders WHERE status = 'paid' AND substr(opened_at, 1, 10) = ?", (d,))))
-        s_today, s_last = sales(today), sales(last)
+        # Today is a part day: compare it with last week up to the same clock time,
+        # or the card reads "-89% vs last week" all afternoon and only becomes true
+        # after midnight.
+        now_t = self.now().strftime("%H:%M:%S")
+
+        def sales(d: str, upto: str | None = None) -> float:
+            q = "SELECT id FROM orders WHERE status = 'paid' AND substr(opened_at, 1, 10) = ?"
+            params: list[Any] = [d]
+            if upto:
+                q += " AND substr(opened_at, 12, 8) <= ?"
+                params.append(upto)
+            return money(sum(self.totals(int(o["id"]))["total"] for o in self.db.rows(q, tuple(params))))
+
+        s_today, s_last = sales(today), sales(last, now_t)
         open_checks = self.db.rows("SELECT id FROM orders WHERE status IN ('open','sent','served')")
         open_total = money(sum(self.totals(int(o["id"]))["due"] for o in open_checks))
         fl = self.floor()

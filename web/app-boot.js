@@ -43,7 +43,7 @@
     EM.TERM_NAV.forEach(function (n) {
       if (!allowed(role, n[0])) return;
       var on = name === n[0] || (name === 'order' && n[0] === 'floor');
-      tabs.appendChild(h('a', {class: on ? 'on' : '', href: '#/' + n[0]}, K.icon(n[1], 18), n[2]));
+      tabs.appendChild(h('a', {class: on ? 'on' : '', href: '/' + n[0]}, K.icon(n[1], 18), n[2]));
     });
     var tools = h('div', {class: 'tools'});
     if (role === 'manager') tools.appendChild(inBO(name) ? h('button', {class: 'bo-btn ghost', type: 'button', onclick: function () { EM.go('floor'); }}, K.icon('floor', 16), 'Terminal')
@@ -54,7 +54,7 @@
     tools.appendChild(K.themeButton());
     tools.appendChild(h('div', {class: 'who'}, K.avatar(s.name, 30), h('div', null, s.name, h('small', null, ROLE_NAME[role] || role))));
     tools.appendChild(h('button', {class: 'icon-btn', 'aria-label': 'Sign out', title: 'Sign out', onclick: signOut}, K.icon('logout', 18)));
-    bar.appendChild(h('a', {class: 'brandmark', href: '#/' + first(role)}, h('i', null, K.icon('flame', 20)), 'Ember'));
+    bar.appendChild(h('a', {class: 'brandmark', href: '/' + first(role)}, h('i', null, K.icon('flame', 20)), 'Ember'));
     bar.appendChild(tabs); bar.appendChild(tools);
   }
 
@@ -81,15 +81,15 @@
     var bs = basketCount();
     var links = h('nav', {class: 'row grow'});
     var SHORT = {menu: 'Menu', reserve: 'Book', track: 'Track'};
-    EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
+    EM.GUEST_NAV.forEach(function (x) { links.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '/' + x[0]},
       K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
     links.appendChild(h('button', {type: 'button', class: 'glink gbasket' + (bs ? ' has' : ''), id: 'gbasket', 'aria-label': basketLabel(bs),
       onclick: function () { if (EM.openBasket) EM.openBasket(); else EM.go('menu'); }},
       K.icon('cart', 16), h('span', {class: 'gl'}, 'Basket' + (bs ? ' (' + bs + ')' : '')), h('span', {class: 'gs'}, bs ? String(bs) : '')));
-    bar.appendChild(h('a', {class: 'brandmark', href: '#/menu', 'aria-label': 'Ember'}, h('i', null, K.icon('flame', 20)), h('span', {class: 'bt'}, 'Ember')));
+    bar.appendChild(h('a', {class: 'brandmark', href: '/menu', 'aria-label': 'Ember'}, h('i', null, K.icon('flame', 20)), h('span', {class: 'bt'}, 'Ember')));
     bar.appendChild(links);
     var panelNav = h('div', {class: 'gmore-nav'});
-    EM.GUEST_NAV.forEach(function (x) { panelNav.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '#/' + x[0]},
+    EM.GUEST_NAV.forEach(function (x) { panelNav.appendChild(h('a', {class: 'glink' + (name === x[0] ? ' on' : ''), href: '/' + x[0]},
       K.icon(x[1], 16), h('span', {class: 'gl'}, x[2]), h('span', {class: 'gs'}, SHORT[x[0]] || x[2]))); });
     var panel = h('div', {class: 'gmore-panel', hidden: true}, panelNav, K.langPicker(), K.themeButton(),
       h('button', {class: 'btn ghost sm', type: 'button', onclick: signOut}, K.icon('lock', 14), 'Staff sign in'));
@@ -102,7 +102,7 @@
     var s = h('aside', {class: 'side no-print', 'aria-label': 'Back office'});
     EM.BO_NAV.forEach(function (g) {
       s.appendChild(h('h6', null, g[0]));
-      g[1].forEach(function (n) { s.appendChild(h('a', {class: name === n[0] ? 'on' : '', href: '#/' + n[0]}, K.icon(n[1], 18), n[2])); });
+      g[1].forEach(function (n) { s.appendChild(h('a', {class: name === n[0] ? 'on' : '', href: '/' + n[0]}, K.icon(n[1], 18), n[2])); });
     });
     return s;
   }
@@ -124,7 +124,7 @@
 
   function signOut() {
     var s = EM.session();
-    function done() { EM.setSession(null); location.hash = ''; show('portal', false); EM.showGate(); }
+    function done() { EM.setSession(null); history.pushState({}, '', '/'); show('portal', false); EM.showGate(); }
     if (s && s.role !== 'guest' && s.id) A('clockout', {staff_id: s.id}).then(done, done); else done();
   }
 
@@ -134,14 +134,14 @@
       /* A visitor is a guest unless they asked for the staff gate: staff sign-in
          is a deliberate choice (the "Staff sign in" button, or #/staff), never
          something a guest link drops you into. */
-      var want = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+      var want = (location.pathname || '/').replace(/^\/+/, '').split('/')[0];
       if (want === 'staff') { show('portal', false); show('gate', true); EM.showGate(); return; }
       EM.setSession({role: 'guest', name: 'Guest'});
       s = EM.session();
     }
     show('gate', false); show('portal', true);
     var role = s.role, pages = pagesFor(role), main = document.getElementById('main');
-    if (!allowed(role, (location.hash || '').replace(/^#\/?/, '').split('/')[0] || first(role))) location.hash = '#/' + first(role);
+    if (!allowed(role, (location.pathname || '/').replace(/^\/+/, '').split('/')[0] || first(role))) history.pushState({}, '', '/' + first(role));
     EM.openSearch = K.palette(palette(role));
     if (!window.__emRouter) {
       window.__emRouter = true;
@@ -154,7 +154,13 @@
     } else { K.refresh(); }
   };
 
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="/"]') : null;
+    if (!a || a.target) return;
+    e.preventDefault(); EM.go(a.getAttribute('href').replace(/^\/+/, ''));
+  });
   document.addEventListener('DOMContentLoaded', function () { EM.start(); });
   if (document.readyState !== 'loading') EM.start();
-  if (window.I18N) I18N.onChange = function () { var s = EM.session(); if (s) { var n = (location.hash || '').replace(/^#\/?/, '').split('/')[0] || first(s.role); shell(s.role, n); } };
+  if (window.I18N) I18N.onChange = function () { var s = EM.session(); if (s) { var n = (location.pathname || '/').replace(/^\/+/, '').split('/')[0] || first(s.role); shell(s.role, n); } };
 })();

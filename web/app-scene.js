@@ -21,8 +21,8 @@
   EM.role = function () { var s = EM.session(); return s ? s.role : ''; };
   EM.isGuest = function () { return EM.role() === 'guest'; };
   EM.isManager = function () { return EM.role() === 'manager'; };
-  EM.go = function (page, q) { location.hash = '#/' + page + (q ? '/' + q : ''); };
-  EM.arg = function () { return decodeURIComponent((location.hash || '').replace(/^#\/?/, '').split('/')[1] || ''); };
+  EM.go = function (page, q) { history.pushState({}, '', '/' + page + (q ? '/' + q : '')); if (K.refresh) K.refresh(); };
+  EM.arg = function () { return decodeURIComponent((location.pathname || '/').replace(/^\/+/, '').split('/')[1] || ''); };
   EM.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h2', null, t), sub ? h('p', null, sub) : null), right || null); };
   EM.time = function (s) { return s ? String(s).slice(11, 16) : ''; };
   EM.money = function (n) { return K.money(n || 0); };

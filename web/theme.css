@@ -836,3 +836,10 @@ html.m-armed .gflow-lines:not(.in) .gw { opacity: 0; transform: translateY(.85em
   .gsec-band-in { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; }
   .gsec-band .gsec-n { padding-bottom: 0; }
 }
+
+.ftr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding: 18px 28px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.ftr b { color: var(--ink); font-weight: 750; }
+.ftr nav { margin-inline-start: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+.ftr a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.ftr a:hover { color: var(--accent); }
+@media (max-width: 720px) { .ftr { padding: 16px 18px 20px; } .ftr nav { margin-inline-start: 0; } }
