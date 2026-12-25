@@ -70,3 +70,24 @@ is eating visitor data and every other deploy stops.
 
 Both are visible only to the visitor that created them; they do not appear in
 another visitor's session and they are not part of the demo's fictional data.
+
+## Result: a visitor's record survives a deployment (2026-12-25 14:34 UTC)
+
+Deployment **6761e4b** (guard fa10ef6 + routes + footer + assets). Read with the
+visitor cookie that wrote the row, not a fresh one:
+
+| | before deploy | after deploy |
+|---|---|---|
+| guest list size | 67 | 67 |
+| reservation 55 / customer 75 "Deploy check (demo)" | present | present, owner `bdc7ee3bcc22c80fddcb6e59` |
+
+Routes on the same deployment: `/` 200, `/floor` 200, `/dashboard` 200,
+`/nope-xyz` 404, footer present.
+
+**How to run this check without fooling yourself.** The first read after the deploy
+used a fresh cookie jar and showed 66 guests and no row 55 — which looks exactly
+like the guard eating data. It was not: every row is scoped to the visitor that
+created it, so a new visitor sees only the demo's fictional rows plus its own.
+Read back with the same jar that did the write. A read-back with a different
+identity reports loss that never happened, and the next person to run this check
+will hit it.
