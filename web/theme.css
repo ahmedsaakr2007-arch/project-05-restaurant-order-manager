@@ -843,3 +843,18 @@ html.m-armed .gflow-lines:not(.in) .gw { opacity: 0; transform: translateY(.85em
 .ftr a { color: var(--ink); text-decoration: none; font-weight: 600; }
 .ftr a:hover { color: var(--accent); }
 @media (max-width: 720px) { .ftr { padding: 16px 18px 20px; } .ftr nav { margin-inline-start: 0; } }
+
+/* Phone layout: the top bar wraps into its own rows and both nav strips scroll
+   inside the viewport, so a 390px screen never scrolls sideways. */
+@media (max-width: 760px) {
+  .tbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 10px; row-gap: 6px; }
+  .tbar .brandmark { padding-inline-end: 6px; }
+  .tbar .tools { order: 2; margin-inline-start: auto; gap: 4px; flex-wrap: nowrap; }
+  .tbar .who, .tbar .clock { display: none; }
+  .tbar nav.ttabs { order: 3; flex: 1 1 100%; display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+  .tbar nav.ttabs::-webkit-scrollbar { display: none; }
+  .tbar nav.ttabs a { flex: 0 0 auto; white-space: nowrap; }
+  .side { width: 100%; max-width: 100%; overflow-x: auto; }
+  .side a { white-space: nowrap; }
+  .main { padding: 14px 12px 80px; }
+}
