@@ -6,7 +6,7 @@
   --font: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --head-font: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
   --ink: #1F1D1B; --muted: #5F5B57; --page-bg: #FFFFFF; --page-solid: #FFFFFF; --card: #FFFFFF; --head: #F5F5F4; --line: #E4E2DF; --field: #FFFFFF;
-  --accent: #E2410B; --accent-dark: #B9350A; --accent-link: #B9350A; --on-accent: #1F1D1B; --accent-soft: #FFE7DC; --soft-ink: #8A2A08; --ring: #E2410B; --brand: #E2410B;
+  --accent: #E2410B; --accent-dark: #B9350A; --accent-link: #B9350A; --on-accent: #1F1D1B; --accent-soft: #FFE7DC; --soft-ink: #8A2A08; --ring: var(--ink); --brand: #E2410B;
   --focus-inner: #FFFFFF; --focus-outer: #1F1D1B;
   --ok: #1E7F52; --ok-bg: #D8F1E4; --ok-ink: #11593A; --warn-bg: #FFE6B8; --warn-ink: #7A4A00; --bad: #B42318; --bad-bg: #FEE4E2; --bad-ink: #7A1710;
   --radius: 12px; --btn-radius: 10px; --field-radius: 10px; --shadow: 0 1px 2px rgba(37, 42, 53, .06), 0 4px 14px rgba(37, 42, 53, .05);
@@ -14,7 +14,7 @@
 }
 html.dark {
   --ink: #F5F2EE; --muted: #A9A29B; --page-bg: #14120F; --page-solid: #14120F; --card: #1C1916; --head: #241F1B; --line: #2E2823; --field: #14120F;
-  --accent: #FF8A5C; --accent-dark: #FFB08C; --accent-link: #FFB08C; --on-accent: #1F1D1B; --accent-soft: #4A2A1D; --soft-ink: #FFC4A8; --ring: #FF8A5C;
+  --accent: #FF8A5C; --accent-dark: #FFB08C; --accent-link: #FFB08C; --on-accent: #1F1D1B; --accent-soft: #4A2A1D; --soft-ink: #FFC4A8; --ring: var(--ink);
   --focus-inner: #14120F; --focus-outer: #FFFFFF;
   --ok: #5ED39A; --ok-bg: #173A2B; --ok-ink: #9BE8C3; --warn-bg: #4A3A12; --warn-ink: #FFD98A; --bad: #F97066; --bad-bg: #3A1613; --bad-ink: #FFD3CD;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .25); --nav: #14120F; --nav-soft: #241F1B; --blue: #7CB4EE; --blue-soft: #1F3552;
