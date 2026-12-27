@@ -858,3 +858,18 @@ html.m-armed .gflow-lines:not(.in) .gw { opacity: 0; transform: translateY(.85em
   .side a { white-space: nowrap; }
   .main { padding: 14px 12px 80px; }
 }
+
+/* Phone menu: one 44px button opens both nav strips in a single sheet. */
+.menu-btn { display: none; }
+@media (max-width: 760px) {
+  .tbar .menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+  .tbar nav.ttabs, .side { display: none; }
+  .nav-backdrop { position: fixed; inset: 0; background: rgba(12, 14, 20, .45); z-index: 70; }
+  .nav-sheet { position: fixed; z-index: 71; inset-inline: 0; bottom: 0; max-height: 80vh; overflow-y: auto;
+    background: var(--card); border-start-start-radius: 16px; border-start-end-radius: 16px;
+    padding: 6px 10px 18px; box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); }
+  .nav-sheet h6 { margin: 12px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .nav-sheet a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; min-height: 44px;
+    border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .nav-sheet a.on { background: var(--accent-soft); color: var(--soft-ink); }
+}
