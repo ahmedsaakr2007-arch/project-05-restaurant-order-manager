@@ -849,7 +849,9 @@ html.m-armed .gflow-lines:not(.in) .gw { opacity: 0; transform: translateY(.85em
 @media (max-width: 760px) {
   .tbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 10px; row-gap: 6px; }
   .tbar .brandmark { padding-inline-end: 6px; }
-  .tbar .tools { order: 2; margin-inline-start: auto; gap: 4px; flex-wrap: nowrap; }
+  .tbar .tools { order: 2; margin-inline-start: auto; gap: 2px; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tbar .tools::-webkit-scrollbar { display: none; }
+  .tbar { padding: 8px 8px; }
   .tbar .who, .tbar .clock { display: none; }
   .tbar nav.ttabs { order: 3; flex: 1 1 100%; display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
   .tbar nav.ttabs::-webkit-scrollbar { display: none; }
